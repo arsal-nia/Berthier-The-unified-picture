@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Strategy RAG Platform Prototype</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand-title">
+      <span>⚡ Multi-Strategy RAG Platform</span>
+      <span class="brand-badge">PROTOTYPE</span>
+    </div>
+    <div id="system-status" style="font-size: 0.85rem; color: var(--text-muted);">
+      Ready
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+      <!-- SECTION A: Knowledge Base Selection -->
+      <section class="card" id="section-kb">
+        <div class="section-label">Section A</div>
+        <div class="card-header">
+          <h2 class="card-title">Knowledge Base</h2>
+        </div>
+        
+        <label for="kb-select" style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Active Knowledge Base:</label>
+        <select id="kb-select"></select>
+
+        <div id="kb-stats" style="margin: 10px 0; font-size: 0.85rem; color: var(--text-muted);">
+          <span>Sources: <strong id="kb-source-count" style="color: var(--text-main);">0</strong></span> | 
+          <span>Chunks: <strong id="kb-chunk-count" style="color: var(--text-main);">0</strong></span> | 
+          <span>Status: <span id="kb-status-badge" class="status-badge status-ready">Ready</span></span>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <button id="btn-show-new-kb" class="btn-secondary" style="flex: 1;">+ New KB</button>
+          <button id="btn-delete-kb" class="btn-danger">Delete</button>
+        </div>
+
+        <!-- Hidden New KB Form -->
+        <div id="new-kb-form" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+          <input type="text" id="new-kb-name" placeholder="Knowledge Base Name">
+          <input type="text" id="new-kb-desc" placeholder="Description (optional)">
+          <div style="display: flex; gap: 8px;">
+            <button id="btn-create-kb" style="flex: 1;">Create</button>
+            <button id="btn-cancel-kb" class="btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION B: Add Sources & Ingestion -->
+      <section class="card" id="section-sources">
+        <div class="section-label">Section B</div>
+        <div class="card-header">
+          <h2 class="card-title">Sources & Ingestion</h2>
+        </div>
+
+        <!-- Document Upload -->
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Upload Document (PDF, DOCX, TXT, PPTX):</label>
+          <input type="file" id="file-upload-input" accept=".pdf,.docx,.txt,.pptx" style="font-size: 0.85rem; margin-bottom: 6px; width: 100%;">
+          <button id="btn-upload-file" class="btn-secondary" style="width: 100%;">Upload Document</button>
+        </div>
+
+        <!-- Web URL -->
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Add Website URL:</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="url" id="url-input" placeholder="https://example.com/article" style="margin-bottom: 0;">
+            <button id="btn-add-url" class="btn-secondary">Add</button>
+          </div>
+        </div>
+
+        <!-- YouTube URL -->
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Add YouTube Video URL:</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="url" id="yt-input" placeholder="https://youtube.com/watch?v=..." style="margin-bottom: 0;">
+            <button id="btn-add-yt" class="btn-secondary">Add</button>
+          </div>
+        </div>
+
+        <!-- Ingestion Job Trigger -->
+        <button id="btn-trigger-ingestion" style="width: 100%; margin-bottom: 14px; background-color: var(--accent-success);">
+          ⚙️ Process & Index Knowledge Base
+        </button>
+
+        <div id="job-status-banner" style="display: none; padding: 8px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 12px; background: rgba(59, 130, 246, 0.1); border: 1px solid var(--accent-primary);">
+          Job Running...
+        </div>
+
+        <!-- Sources Table -->
+        <label style="font-size: 0.8rem; color: var(--text-muted);">Current Sources:</label>
+        <div style="max-height: 220px; overflow-y: auto;">
+          <table class="sources-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Chunks</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sources-table-body">
+              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No sources added yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION F: Conversation History -->
+      <section class="card" id="section-history">
+        <div class="section-label">Section F</div>
+        <div class="card-header">
+          <h2 class="card-title">Conversation History</h2>
+          <button id="btn-new-chat" class="btn-secondary" style="font-size: 0.75rem; padding: 4px 8px;">+ Clear Session</button>
+        </div>
+        <div id="history-list" style="max-height: 240px; overflow-y: auto;">
+          <p style="font-size: 0.85rem; color: var(--text-muted);">No queries in this session yet.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT MAIN CONTENT PANE -->
+    <div class="content-pane">
+      <!-- SECTION C: Chat Configuration -->
+      <section class="card" id="section-chat-config">
+        <div class="section-label">Section C</div>
+        <div class="card-header">
+          <h2 class="card-title">Select Retrieval Strategy & Ask</h2>
+        </div>
+
+        <div class="strategy-selector-group">
+          <label class="strategy-radio-label selected" data-strat="vector">
+            <input type="radio" name="rag-strategy" value="vector" checked>
+            Vector RAG
+          </label>
+          <label class="strategy-radio-label" data-strat="graph">
+            <input type="radio" name="rag-strategy" value="graph">
+            Graph RAG
+          </label>
+          <label class="strategy-radio-label" data-strat="grep">
+            <input type="radio" name="rag-strategy" value="grep">
+            GrepRAG
+          </label>
+          <label class="strategy-radio-label" data-strat="hybrid">
+            <input type="radio" name="rag-strategy" value="hybrid">
+            Hybrid RAG (Fusion)
+          </label>
+        </div>
+
+        <textarea id="question-input" rows="3" placeholder="Enter your question about the selected knowledge base..."></textarea>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--text-muted);" id="strategy-desc">
+            Vector RAG: Semantic retrieval using embeddings and vector similarity.
+          </span>
+          <button id="btn-ask-query" style="padding: 10px 24px;">Ask Question 🚀</button>
+        </div>
+      </section>
+
+      <!-- SECTION D: Answer & Citations -->
+      <section class="card" id="section-answer">
+        <div class="section-label">Section D</div>
+        <div class="card-header">
+          <h2 class="card-title">Generated Answer & Supporting Evidence</h2>
+          <div id="answer-meta" style="font-size: 0.8rem; color: var(--text-muted);"></div>
+        </div>
+
+        <div id="answer-container">
+          <div class="answer-box" id="answer-text">
+            Submit a question above to see the generated answer and retrieved evidence.
+          </div>
+        </div>
+
+        <!-- Hybrid Details (if applicable) -->
+        <div id="hybrid-summary-container" style="display: none; margin-top: 14px;">
+          <h3 style="font-size: 0.9rem; font-weight: 600; color: #a78bfa; margin-bottom: 6px;">Hybrid Synthesis Details:</h3>
+          <div id="hybrid-branches" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;"></div>
+          <div id="hybrid-claims" style="font-size: 0.85rem; color: var(--text-muted); background: var(--bg-primary); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color);"></div>
+        </div>
+
+        <!-- Citations List -->
+        <div style="margin-top: 14px;">
+          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Citations:</h3>
+          <div id="citations-list" style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">No citations yet.</span>
+          </div>
+        </div>
+
+        <!-- Retrieved Passages Accordion -->
+        <div style="margin-top: 14px;">
+          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Retrieved Evidence Passages:</h3>
+          <div id="evidence-accordion" class="accordion">
+            <div style="padding: 10px; font-size: 0.8rem; color: var(--text-muted);">No evidence retrieved yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION E: Evaluation Engine -->
+      <section class="card" id="section-evaluation">
+        <div class="section-label">Section E</div>
+        <div class="card-header">
+          <h2 class="card-title">Selected-Answer Evaluation Engine</h2>
+          <button id="btn-evaluate" class="btn-secondary" style="background-color: var(--accent-purple); color: white;">
+            📊 Evaluate This Answer
+          </button>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
+          Evaluates only the answer produced by the currently selected strategy. Fill optional references to measure reference-based correctness and context recall.
+        </p>
+
+        <!-- Optional Reference Inputs -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Reference (Ground Truth) Answer [Optional]:</label>
+            <input type="text" id="ref-answer-input" placeholder="Expected true answer for correctness...">
+          </div>
+          <div>
+            <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Reference Context [Optional]:</label>
+            <input type="text" id="ref-context-input" placeholder="Expected context text for recall...">
+          </div>
+        </div>
+
+        <!-- Evaluation Results Cards -->
+        <div id="metrics-container" class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Faithfulness</span>
+              <span class="status-badge status-unavailable" id="status-faithfulness">Waiting</span>
+            </div>
+            <div class="metric-score" id="score-faithfulness">-</div>
+            <div class="metric-desc" id="desc-faithfulness">Groundedness in context</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Answer Relevancy</span>
+              <span class="status-badge status-unavailable" id="status-relevancy">Waiting</span>
+            </div>
+            <div class="metric-score" id="score-relevancy">-</div>
+            <div class="metric-desc" id="desc-relevancy">Addresses question directly</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Context Precision</span>
+              <span class="status-badge status-unavailable" id="status-precision">Waiting</span>
+            </div>
+            <div class="metric-score" id="score-precision">-</div>
+            <div class="metric-desc" id="desc-precision">Relevance of retrieved chunks</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Context Recall</span>
+              <span class="status-badge status-unavailable" id="status-recall">Unavailable</span>
+            </div>
+            <div class="metric-score" id="score-recall">-</div>
+            <div class="metric-desc" id="desc-recall">Requires reference context</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Answer Correctness</span>
+              <span class="status-badge status-unavailable" id="status-correctness">Unavailable</span>
+            </div>
+            <div class="metric-score" id="score-correctness">-</div>
+            <div class="metric-desc" id="desc-correctness">Requires reference answer</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Total Latency</span>
+              <span class="status-badge status-evaluated" id="status-latency">Active</span>
+            </div>
+            <div class="metric-score" id="score-latency">0 ms</div>
+            <div class="metric-desc" id="desc-latency">Retrieval + generation</div>
+          </div>
+        </div>
+
+        <div id="eval-warnings" style="margin-top: 12px; font-size: 0.8rem; color: #fbbf24;"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

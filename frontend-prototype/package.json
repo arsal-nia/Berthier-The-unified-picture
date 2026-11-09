@@ -1,0 +1,10 @@
+{
+  "name": "rag-platform-frontend-prototype",
+  "version": "1.0.0",
+  "description": "Prototype Single-Page Application for Multi-Strategy RAG Platform",
+  "scripts": {
+    "start": "python -m http.server 3000 --directory src"
+  },
+  "keywords": ["rag", "vector-rag", "graph-rag", "grep-rag", "hybrid-rag"],
+  "license": "MIT"
+}
