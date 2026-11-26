@@ -3,6 +3,7 @@ import time
 from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 from app.core.config import settings
+from app.database.session import SessionLocal
 from app.retrieval.interfaces.strategy import BaseRAGStrategy, RetrievalResult
 from app.retrieval.vector.strategy import VectorRAGStrategy
 from app.retrieval.graph.strategy import GraphRAGStrategy
@@ -13,38 +14,34 @@ from app.generation.llm_client import llm_client
 from app.generation.prompts import HYBRID_SYNTHESIS_SYSTEM_PROMPT
 
 class HybridRAGStrategy(BaseRAGStrategy):
+    """Answer-level fusion across Vector, Graph, and Grep RAG branches."""
+
     def __init__(self, db: Session):
         self.db = db
         self.vector_strategy = VectorRAGStrategy(db)
         self.graph_strategy = GraphRAGStrategy(db)
         self.grep_strategy = GrepRAGStrategy(db)
 
-    def retrieve(self, question: str, knowledge_base_id: str, config: Dict[str, Any]) -> List[Dict[str, Any]]:
-        # In answer-level fusion, retrieval happens during branch execution
-        return []
-
-    def generate(self, question: str, retrieved_context: List[Dict[str, Any]], config: Dict[str, Any]) -> Dict[str, Any]:
-        # Handled in run()
-        return {}
-
-    def _execute_branch(self, strategy: BaseRAGStrategy, name: str, question: str, kb_id: str, config: Dict[str, Any]) -> Dict[str, Any]:
+    def _execute_branch(self, strategy_cls, name: str, question: str, kb_id: str, config: Dict[str, Any]) -> Dict[str, Any]:
         t0 = time.time()
+        thread_db = SessionLocal()
         try:
+            strategy = strategy_cls(thread_db)
             res = strategy.run(question, kb_id, config)
             return {"strategy": name, "success": True, "result": res, "latency_ms": (time.time() - t0) * 1000, "error": None}
         except Exception as e:
             return {"strategy": name, "success": False, "result": None, "latency_ms": (time.time() - t0) * 1000, "error": str(e)}
+        finally:
+            thread_db.close()
 
     def run(self, question: str, knowledge_base_id: str, config: Dict[str, Any]) -> RetrievalResult:
-        total_start = time.time()
-
-        # Step 1: Run three base branches concurrently
+        # Step 1: Run three base branches concurrently with isolated DB sessions per thread
         branch_results = {}
         with ThreadPoolExecutor(max_workers=3) as executor:
             futures = {
-                executor.submit(self._execute_branch, self.vector_strategy, "vector", question, knowledge_base_id, config): "vector",
-                executor.submit(self._execute_branch, self.graph_strategy, "graph", question, knowledge_base_id, config): "graph",
-                executor.submit(self._execute_branch, self.grep_strategy, "grep", question, knowledge_base_id, config): "grep",
+                executor.submit(self._execute_branch, VectorRAGStrategy, "vector", question, knowledge_base_id, config): "vector",
+                executor.submit(self._execute_branch, GraphRAGStrategy, "graph", question, knowledge_base_id, config): "graph",
+                executor.submit(self._execute_branch, GrepRAGStrategy, "grep", question, knowledge_base_id, config): "grep",
             }
             for f in as_completed(futures):
                 data = f.result()

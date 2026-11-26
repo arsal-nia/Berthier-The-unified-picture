@@ -1,7 +1,7 @@
 from datetime import datetime
 import json
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 from sqlalchemy import (
     Column,
     String,
@@ -10,7 +10,6 @@ from sqlalchemy import (
     Float,
     DateTime,
     ForeignKey,
-    Boolean,
 )
 from sqlalchemy.orm import declarative_base, relationship
 

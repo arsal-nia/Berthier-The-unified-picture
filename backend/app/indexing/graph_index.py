@@ -1,7 +1,7 @@
 import json
 import re
 from pathlib import Path
-from typing import List, Dict, Any, Set, Tuple
+from typing import List, Dict, Any, Set
 import networkx as nx
 from app.core.config import settings
 from app.generation.llm_client import llm_client
@@ -68,20 +68,20 @@ class GraphIndexService:
             })
         return triples
 
-    def upsert_chunks(self, kb_id: str, source_id: str, chunks: List[Any]):
-        G = self._load_graph(kb_id)
-
-        # Remove existing edges/provenance for this source_id
+    def _remove_source_provenance(self, G: nx.DiGraph, source_id: str):
+        """Remove provenance entries for a source and prune edges with no remaining provenance."""
         edges_to_remove = []
         for u, v, attrs in G.edges(data=True):
-            prov = attrs.get("provenance", [])
-            prov = [p for p in prov if p.get("source_id") != source_id]
+            prov = [p for p in attrs.get("provenance", []) if p.get("source_id") != source_id]
             if not prov:
                 edges_to_remove.append((u, v))
             else:
                 attrs["provenance"] = prov
-
         G.remove_edges_from(edges_to_remove)
+
+    def upsert_chunks(self, kb_id: str, source_id: str, chunks: List[Any]):
+        G = self._load_graph(kb_id)
+        self._remove_source_provenance(G, source_id)
 
         for chk in chunks:
             chunk_id = chk.id if hasattr(chk, "id") else chk.get("id", "")
@@ -168,15 +168,7 @@ class GraphIndexService:
 
     def delete_source(self, kb_id: str, source_id: str):
         G = self._load_graph(kb_id)
-        edges_to_remove = []
-        for u, v, attrs in G.edges(data=True):
-            prov = attrs.get("provenance", [])
-            prov = [p for p in prov if p.get("source_id") != source_id]
-            if not prov:
-                edges_to_remove.append((u, v))
-            else:
-                attrs["provenance"] = prov
-        G.remove_edges_from(edges_to_remove)
+        self._remove_source_provenance(G, source_id)
         self._save_graph(kb_id, G)
 
     def delete_knowledge_base(self, kb_id: str):

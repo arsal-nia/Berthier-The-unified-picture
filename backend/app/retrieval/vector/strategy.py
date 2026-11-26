@@ -1,4 +1,3 @@
-import time
 from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 from app.core.config import settings
@@ -72,45 +71,4 @@ class VectorRAGStrategy(BaseRAGStrategy):
         }
 
     def run(self, question: str, knowledge_base_id: str, config: Dict[str, Any]) -> RetrievalResult:
-        t0 = time.time()
-        retrieved = self.retrieve(question, knowledge_base_id, config)
-        retrieval_ms = (time.time() - t0) * 1000
-
-        t1 = time.time()
-        gen_result = self.generate(question, retrieved, config)
-        generation_ms = (time.time() - t1) * 1000
-
-        llm_resp = gen_result.get("llm_response")
-        token_usage = {
-            "input_tokens": llm_resp.input_tokens if llm_resp else 0,
-            "output_tokens": llm_resp.output_tokens if llm_resp else 0,
-            "total_tokens": llm_resp.total_tokens if llm_resp else 0,
-            "cost_usd": llm_resp.estimated_cost_usd if llm_resp else 0.0,
-        }
-
-        # Build citations
-        citations = []
-        seen = set()
-        for item in retrieved:
-            key = (item["source_id"], item.get("page_number"), item.get("timestamp"))
-            if key not in seen:
-                seen.add(key)
-                citations.append({
-                    "source_id": item["source_id"],
-                    "source_name": item["source_name"],
-                    "source_type": item["source_type"],
-                    "chunk_id": item["chunk_id"],
-                    "page_number": item.get("page_number"),
-                    "timestamp": item.get("timestamp"),
-                    "snippet": item["text"][:150],
-                })
-
-        return RetrievalResult(
-            strategy_name="vector",
-            answer=gen_result["answer"],
-            retrieved_chunks=retrieved,
-            citations=citations,
-            retrieval_latency_ms=retrieval_ms,
-            generation_latency_ms=generation_ms,
-            token_usage=token_usage,
-        )
+        return self.run_standard_pipeline("vector", question, knowledge_base_id, config)

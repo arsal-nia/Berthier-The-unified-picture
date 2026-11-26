@@ -19,29 +19,7 @@ class KnowledgeBaseService:
         self.db.refresh(kb)
         return kb
 
-    def list(self) -> List[KnowledgeBaseResponse]:
-        kbs = self.db.query(KnowledgeBaseModel).order_by(KnowledgeBaseModel.created_at.desc()).all()
-        results = []
-        for kb in kbs:
-            source_count = self.db.query(func.count(SourceModel.id)).filter(SourceModel.knowledge_base_id == kb.id).scalar() or 0
-            chunk_count = self.db.query(func.count(ChunkModel.id)).filter(ChunkModel.knowledge_base_id == kb.id).scalar() or 0
-            results.append(KnowledgeBaseResponse(
-                id=kb.id,
-                name=kb.name,
-                description=kb.description,
-                status=kb.status,
-                settings=kb.settings,
-                source_count=source_count,
-                chunk_count=chunk_count,
-                created_at=kb.created_at,
-                updated_at=kb.updated_at,
-            ))
-        return results
-
-    def get(self, kb_id: str) -> Optional[KnowledgeBaseResponse]:
-        kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
-        if not kb:
-            return None
+    def _to_response(self, kb: KnowledgeBaseModel) -> KnowledgeBaseResponse:
         source_count = self.db.query(func.count(SourceModel.id)).filter(SourceModel.knowledge_base_id == kb.id).scalar() or 0
         chunk_count = self.db.query(func.count(ChunkModel.id)).filter(ChunkModel.knowledge_base_id == kb.id).scalar() or 0
         return KnowledgeBaseResponse(
@@ -55,6 +33,14 @@ class KnowledgeBaseService:
             created_at=kb.created_at,
             updated_at=kb.updated_at,
         )
+
+    def list(self) -> List[KnowledgeBaseResponse]:
+        kbs = self.db.query(KnowledgeBaseModel).order_by(KnowledgeBaseModel.created_at.desc()).all()
+        return [self._to_response(kb) for kb in kbs]
+
+    def get(self, kb_id: str) -> Optional[KnowledgeBaseResponse]:
+        kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
+        return self._to_response(kb) if kb else None
 
     def update(self, kb_id: str, data: KnowledgeBaseUpdate) -> Optional[KnowledgeBaseModel]:
         kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
@@ -71,10 +57,19 @@ class KnowledgeBaseService:
         return kb
 
     def delete(self, kb_id: str) -> bool:
+        import os
         kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
         if not kb:
             return False
-        
+
+        # Clean up uploaded document files on disk before cascade delete
+        for src in kb.sources:
+            if src.source_type == "document" and src.source_uri and os.path.exists(src.source_uri):
+                try:
+                    os.remove(src.source_uri)
+                except Exception:
+                    pass
+
         # Cascade delete cleans up DB models
         self.db.delete(kb)
         self.db.commit()

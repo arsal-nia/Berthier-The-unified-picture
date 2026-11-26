@@ -1,4 +1,3 @@
-import os
 import re
 import shutil
 import subprocess
@@ -79,10 +78,11 @@ class LexicalIndexService:
                     ]
                     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
                     for line in proc.stdout.splitlines():
-                        parts = line.split(":", 2)
-                        if len(parts) >= 2:
-                            filepath = parts[0]
-                            match_text = parts[-1]
+                        # Handle both Unix paths and Windows drive-letter paths (e.g. C:\path\file.txt:12:text)
+                        m = re.match(r"^((?:[A-Za-z]:)?[^:]+):(\d+:)?(.*)$", line)
+                        if m:
+                            filepath = m.group(1)
+                            match_text = m.group(3)
                             chunk_info = self._parse_chunk_file(filepath)
                             if chunk_info and chunk_info["chunk_id"] not in seen_chunks:
                                 seen_chunks.add(chunk_info["chunk_id"])

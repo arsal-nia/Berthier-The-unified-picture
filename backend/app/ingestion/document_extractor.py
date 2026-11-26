@@ -1,5 +1,5 @@
 import os
-from typing import List, Dict, Any
+from typing import List
 
 class ExtractedSection:
     def __init__(self, text: str, page_number: int = None, heading: str = None):
@@ -28,6 +28,11 @@ class DocumentExtractor:
         import pypdf
         sections = []
         reader = pypdf.PdfReader(file_path)
+        if reader.is_encrypted:
+            try:
+                reader.decrypt("")
+            except Exception:
+                raise ValueError("PDF file is password-protected/encrypted and cannot be extracted.")
         for idx, page in enumerate(reader.pages):
             text = page.extract_text() or ""
             text = text.strip()
@@ -57,7 +62,16 @@ class DocumentExtractor:
         if current_paras:
             sections.append(ExtractedSection(text="\n".join(current_paras), heading=current_heading))
 
-        return sections if sections else [ExtractedSection(text="Empty document")]
+        for table in doc.tables:
+            rows = []
+            for row in table.rows:
+                cells = [cell.text.strip() for cell in row.cells if cell.text.strip()]
+                if cells:
+                    rows.append(" | ".join(cells))
+            if rows:
+                sections.append(ExtractedSection(text="\n".join(rows), heading=current_heading))
+
+        return sections
 
     def _extract_pptx(self, file_path: str) -> List[ExtractedSection]:
         import pptx

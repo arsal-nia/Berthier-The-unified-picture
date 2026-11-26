@@ -2,7 +2,7 @@ import threading
 from typing import Optional
 from sqlalchemy.orm import Session
 from app.database.session import SessionLocal
-from app.database.models import IngestionJobModel, generate_id
+from app.database.models import IngestionJobModel
 from app.ingestion.pipeline import IngestionPipeline
 
 class JobRunner:

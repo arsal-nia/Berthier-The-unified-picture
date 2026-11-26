@@ -48,6 +48,53 @@ const evalWarnings = document.getElementById('eval-warnings');
 const historyList = document.getElementById('history-list');
 const btnNewChat = document.getElementById('btn-new-chat');
 
+const toastContainer = document.getElementById('toast-container');
+const feedbackModal = document.getElementById('feedback-modal');
+const feedbackModalTitle = document.getElementById('feedback-modal-title');
+const feedbackModalBody = document.getElementById('feedback-modal-body');
+const feedbackModalClose = document.getElementById('feedback-modal-close');
+const feedbackModalOk = document.getElementById('feedback-modal-ok');
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(message, type = 'info', durationMs = 4000) {
+  if (!toastContainer) return;
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `
+    <span>${escapeHtml(message)}</span>
+    <button class="modal-close-btn" style="font-size: 1rem; padding: 0 4px;" aria-label="Dismiss">&times;</button>
+  `;
+  toast.querySelector('button').addEventListener('click', () => toast.remove());
+  toastContainer.appendChild(toast);
+  if (durationMs > 0) {
+    setTimeout(() => {
+      if (toast.parentNode) toast.remove();
+    }, durationMs);
+  }
+}
+
+function showFeedbackModal(title, htmlContent, variant = 'info') {
+  if (!feedbackModal) return alert(`${title}\n\n${htmlContent.replace(/<[^>]*>/g, '')}`);
+  feedbackModalTitle.textContent = title;
+  feedbackModalTitle.className = 'modal-title';
+  if (variant === 'error') feedbackModalTitle.classList.add('modal-title-error');
+  if (variant === 'success') feedbackModalTitle.classList.add('modal-title-success');
+  feedbackModalBody.innerHTML = htmlContent;
+  feedbackModal.style.display = 'flex';
+}
+
+function closeFeedbackModal() {
+  if (feedbackModal) feedbackModal.style.display = 'none';
+}
+
 const strategyDescriptions = {
   vector: 'Vector RAG: Semantic retrieval using embeddings and vector similarity.',
   graph: 'Graph RAG: Retrieval using entities, relationships, and graph traversal.',
@@ -62,6 +109,33 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 function setupEventListeners() {
+  // Modal close handlers
+  if (feedbackModalClose) feedbackModalClose.addEventListener('click', closeFeedbackModal);
+  if (feedbackModalOk) feedbackModalOk.addEventListener('click', closeFeedbackModal);
+  if (feedbackModal) {
+    feedbackModal.addEventListener('click', (e) => {
+      if (e.target === feedbackModal) closeFeedbackModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeFeedbackModal();
+  });
+
+  // Paste confirmations for links
+  urlInput.addEventListener('paste', () => {
+    setTimeout(() => {
+      const val = urlInput.value.trim();
+      if (val) showToast(`Website link pasted: ${val}`, 'info', 2500);
+    }, 0);
+  });
+
+  ytInput.addEventListener('paste', () => {
+    setTimeout(() => {
+      const val = ytInput.value.trim();
+      if (val) showToast(`YouTube link pasted: ${val}`, 'info', 2500);
+    }, 0);
+  });
+
   // Strategy selector
   document.querySelectorAll('.strategy-radio-label').forEach((label) => {
     label.addEventListener('click', () => {
@@ -114,6 +188,9 @@ function setupEventListeners() {
     try {
       const res = await fetch(`${API_BASE}/knowledge-bases/${currentKbId}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Delete failed');
+      currentConversationId = null;
+      currentAnswerId = null;
+      resetEvaluationDisplay();
       await loadKnowledgeBases();
     } catch (err) {
       alert(`Error deleting KB: ${err.message}`);
@@ -139,8 +216,17 @@ function setupEventListeners() {
       if (!res.ok) throw new Error((await res.json()).detail || 'Upload failed');
       fileUploadInput.value = '';
       await loadSources();
+      await onKnowledgeBaseChanged();
+      showToast(`Document "${file.name}" uploaded! Click "Process & Index Knowledge Base" to ingest.`, 'success');
     } catch (err) {
-      alert(`Upload error: ${err.message}`);
+      showFeedbackModal(
+        'Document Upload Failed',
+        `<p>Could not upload <strong>${escapeHtml(file.name)}</strong>.</p>
+         <div class="modal-reason-item">
+           <div class="modal-reason-detail">${escapeHtml(err.message)}</div>
+         </div>`,
+        'error'
+      );
     } finally {
       btnUploadFile.disabled = false;
       btnUploadFile.textContent = 'Upload Document';
@@ -153,6 +239,7 @@ function setupEventListeners() {
     if (!url) return alert('Enter a valid URL.');
 
     try {
+      btnAddUrl.disabled = true;
       const res = await fetch(`${API_BASE}/knowledge-bases/${currentKbId}/sources/url`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -161,8 +248,20 @@ function setupEventListeners() {
       if (!res.ok) throw new Error((await res.json()).detail || 'Failed to add URL');
       urlInput.value = '';
       await loadSources();
+      await onKnowledgeBaseChanged();
+      showToast(`Website link added! Click "Process & Index Knowledge Base" to scrape and ingest.`, 'success');
     } catch (err) {
-      alert(`URL error: ${err.message}`);
+      showFeedbackModal(
+        'Website Link Cannot Be Scraped',
+        `<p>The website link could not be added for scraping:</p>
+         <div class="modal-reason-item">
+           <div class="modal-reason-source">${escapeHtml(url)}</div>
+           <div class="modal-reason-detail">Reason: ${escapeHtml(err.message)}</div>
+         </div>`,
+        'error'
+      );
+    } finally {
+      btnAddUrl.disabled = false;
     }
   });
 
@@ -172,6 +271,7 @@ function setupEventListeners() {
     if (!url) return alert('Enter a YouTube URL.');
 
     try {
+      btnAddYt.disabled = true;
       const res = await fetch(`${API_BASE}/knowledge-bases/${currentKbId}/sources/youtube`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -180,8 +280,20 @@ function setupEventListeners() {
       if (!res.ok) throw new Error((await res.json()).detail || 'Failed to add YouTube video');
       ytInput.value = '';
       await loadSources();
+      await onKnowledgeBaseChanged();
+      showToast(`YouTube link added! Click "Process & Index Knowledge Base" to fetch transcript and ingest.`, 'success');
     } catch (err) {
-      alert(`YouTube error: ${err.message}`);
+      showFeedbackModal(
+        'YouTube Link Error',
+        `<p>The YouTube link could not be added:</p>
+         <div class="modal-reason-item">
+           <div class="modal-reason-source">${escapeHtml(url)}</div>
+           <div class="modal-reason-detail">Reason: ${escapeHtml(err.message)}</div>
+         </div>`,
+        'error'
+      );
+    } finally {
+      btnAddYt.disabled = false;
     }
   });
 
@@ -194,9 +306,17 @@ function setupEventListeners() {
       const res = await fetch(`${API_BASE}/knowledge-bases/${currentKbId}/ingestion-jobs`, { method: 'POST' });
       if (!res.ok) throw new Error('Failed to start ingestion job');
       const data = await res.json();
+      showToast('Ingestion started. Processing sources...', 'info');
       startPollingJob(data.job_id);
     } catch (err) {
-      alert(`Ingestion error: ${err.message}`);
+      showFeedbackModal(
+        'Ingestion Error',
+        `<p>Failed to start ingestion job:</p>
+         <div class="modal-reason-item">
+           <div class="modal-reason-detail">${escapeHtml(err.message)}</div>
+         </div>`,
+        'error'
+      );
       btnTriggerIngestion.disabled = false;
       btnTriggerIngestion.textContent = '⚙️ Process & Index Knowledge Base';
     }
@@ -351,18 +471,18 @@ async function loadSources() {
 
     sources.forEach((s) => {
       const tr = document.createElement('tr');
-      const errTooltip = s.error_message ? ` title="${s.error_message}"` : '';
+      const errTooltip = s.error_message ? ` title="${escapeHtml(s.error_message)}"` : '';
       tr.innerHTML = `
-        <td title="${s.source_uri}" style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-          ${s.source_name}
+        <td title="${escapeHtml(s.source_uri)}" style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          ${escapeHtml(s.source_name)}
         </td>
-        <td style="text-transform: capitalize;">${s.source_type}</td>
+        <td style="text-transform: capitalize;">${escapeHtml(s.source_type)}</td>
         <td>
-          <span class="status-badge status-${s.status.toLowerCase()}"${errTooltip}>${s.status}</span>
+          <span class="status-badge status-${escapeHtml(s.status.toLowerCase())}"${errTooltip}>${escapeHtml(s.status)}</span>
         </td>
         <td>${s.chunk_count}</td>
         <td>
-          <button class="btn-danger" style="padding: 2px 6px; font-size: 0.75rem;" onclick="deleteSource('${s.id}')">✕</button>
+          <button class="btn-danger" style="padding: 2px 6px; font-size: 0.75rem;" onclick="deleteSource('${escapeHtml(s.id)}')">✕</button>
         </td>
       `;
       sourcesTableBody.appendChild(tr);
@@ -404,6 +524,48 @@ function startPollingJob(jobId) {
         }
         await loadSources();
         await onKnowledgeBaseChanged();
+
+        // Inspect sources for per-source failure reasons (website / YouTube / document)
+        try {
+          const srcRes = await fetch(`${API_BASE}/knowledge-bases/${currentKbId}/sources`);
+          const allSources = await srcRes.json();
+          const failedSources = (allSources || []).filter((s) => s.status === 'failed');
+
+          if (failedSources.length > 0) {
+            const itemsHtml = failedSources
+              .map((s) => {
+                let label = 'Source failed';
+                if (s.source_type === 'website') label = 'Website link cannot be scraped';
+                else if (s.source_type === 'youtube') label = 'YouTube transcript unavailable';
+                else if (s.source_type === 'document') label = 'Document ingestion failed';
+                const reason = s.error_message || 'Unknown error';
+                return `
+                  <div class="modal-reason-item">
+                    <div class="modal-reason-source">${escapeHtml(label)}: ${escapeHtml(s.source_name)}</div>
+                    <div class="modal-reason-detail">Reason: ${escapeHtml(reason)}</div>
+                  </div>
+                `;
+              })
+              .join('');
+
+            const summaryText =
+              job.processed_sources > 0
+                ? `<p>${job.processed_sources} source(s) succeeded, but ${failedSources.length} source(s) failed:</p>`
+                : `<p>Ingestion failed for ${failedSources.length} source(s):</p>`;
+
+            showFeedbackModal('Ingestion Warning — Some Sources Failed', summaryText + itemsHtml, 'error');
+            showToast(`Ingestion finished with ${failedSources.length} failed source(s).`, 'warning', 5000);
+          } else if (job.status === 'completed') {
+            showToast(`Ingestion completed! ${job.processed_sources} source(s) processed and indexed.`, 'success', 5000);
+            showFeedbackModal(
+              'Ingestion Completed',
+              `<p>All <strong>${job.processed_sources}</strong> source(s) were scraped, chunked, and indexed successfully.</p>`,
+              'success'
+            );
+          }
+        } catch (srcErr) {
+          console.error('Failed to inspect source statuses:', srcErr);
+        }
       }
     } catch (e) {
       clearInterval(pollingJobTimer);
@@ -449,12 +611,10 @@ function renderAnswer(data) {
       const item = document.createElement('div');
       item.innerHTML = `
         <div class="accordion-item-header" onclick="toggleAccordion('acc-${idx}')">
-          <span>#${idx + 1}: ${ev.source_name} (${ev.source_type})</span>
-          <span>Score: ${ev.score !== undefined ? ev.score : 'N/A'} ▾</span>
+          <span>#${idx + 1}: ${escapeHtml(ev.source_name)} (${escapeHtml(ev.source_type)})</span>
+          <span>Score: ${ev.score !== undefined ? escapeHtml(ev.score) : 'N/A'} ▾</span>
         </div>
-        <div class="accordion-item-content" id="acc-${idx}" style="display: none;">
-          ${ev.text}
-        </div>
+        <div class="accordion-item-content" id="acc-${idx}" style="display: none; white-space: pre-wrap;">${escapeHtml(ev.text)}</div>
       `;
       evidenceAccordion.appendChild(item);
     });
@@ -469,15 +629,15 @@ function renderAnswer(data) {
     (data.branch_summaries || []).forEach((b) => {
       const bBadge = document.createElement('div');
       bBadge.className = 'meta-pill';
-      bBadge.innerHTML = `<strong>${b.strategy.toUpperCase()}</strong>: ${b.status} (${b.latency_ms} ms, ${b.evidence_count} chunks)`;
+      bBadge.innerHTML = `<strong>${escapeHtml(b.strategy.toUpperCase())}</strong>: ${escapeHtml(b.status)} (${b.latency_ms} ms, ${b.evidence_count} chunks)`;
       hybridBranches.appendChild(bBadge);
     });
 
     const claimsCount = data.claims ? data.claims.length : 0;
     hybridClaims.innerHTML = `<strong>Deduplicated Claims Synthesized (${claimsCount}):</strong><br/>`;
     if (data.claims) {
-      data.claims.forEach((c, i) => {
-        hybridClaims.innerHTML += `<div style="margin-top: 4px;">• [${c.branches.join(', ')}] ${c.canonical_text}</div>`;
+      data.claims.forEach((c) => {
+        hybridClaims.innerHTML += `<div style="margin-top: 4px;">• [${escapeHtml((c.branches || []).join(', '))}] ${escapeHtml(c.canonical_text)}</div>`;
       });
     }
   } else {
@@ -504,6 +664,14 @@ function resetEvaluationDisplay(timings = {}) {
   document.getElementById('status-precision').textContent = 'Waiting';
   document.getElementById('status-precision').className = 'status-badge status-unavailable';
   document.getElementById('score-precision').textContent = '-';
+
+  document.getElementById('status-recall').textContent = 'Unavailable';
+  document.getElementById('status-recall').className = 'status-badge status-unavailable';
+  document.getElementById('score-recall').textContent = '-';
+
+  document.getElementById('status-correctness').textContent = 'Unavailable';
+  document.getElementById('status-correctness').className = 'status-badge status-unavailable';
+  document.getElementById('score-correctness').textContent = '-';
 
   document.getElementById('score-latency').textContent = `${(timings.total_ms || 0).toFixed(0)} ms`;
   evalWarnings.textContent = '';
@@ -570,8 +738,8 @@ async function loadHistory() {
       div.className = 'history-item';
       const roleBadge = m.role === 'user' ? '👤 User' : `🤖 ${m.strategy || 'Assistant'}`;
       div.innerHTML = `
-        <div style="font-weight: 600; color: #94a3b8; font-size: 0.75rem;">${roleBadge}</div>
-        <div>${m.content.slice(0, 100)}${m.content.length > 100 ? '...' : ''}</div>
+        <div style="font-weight: 600; color: #94a3b8; font-size: 0.75rem;">${escapeHtml(roleBadge)}</div>
+        <div>${escapeHtml(m.content.slice(0, 100))}${m.content.length > 100 ? '...' : ''}</div>
       `;
       historyList.appendChild(div);
     });

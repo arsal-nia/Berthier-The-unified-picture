@@ -1,9 +1,9 @@
 import json
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from app.database.models import ConversationModel, MessageModel, EvaluationModel, KnowledgeBaseModel, generate_id
+from app.database.models import ConversationModel, MessageModel, EvaluationModel, generate_id
 from app.schemas.chat import (
     ConversationResponse,
     MessageResponse,
@@ -11,6 +11,12 @@ from app.schemas.chat import (
     EvidenceItem,
 )
 from app.retrieval.interfaces.strategy import RetrievalResult
+
+def _parse_json(raw: Optional[str], default: Any) -> Any:
+    try:
+        return json.loads(raw) if raw else default
+    except Exception:
+        return default
 
 class ConversationService:
     def __init__(self, db: Session):
@@ -57,37 +63,11 @@ class ConversationService:
         )
         responses = []
         for m in msgs:
-            citations = []
-            try:
-                for c in json.loads(m.citations_json or "[]"):
-                    citations.append(CitationItem(**c))
-            except Exception:
-                pass
-
-            evidence = []
-            try:
-                for e in json.loads(m.retrieved_evidence_json or "[]"):
-                    evidence.append(EvidenceItem(**e))
-            except Exception:
-                pass
-
-            timings = {}
-            try:
-                timings = json.loads(m.timings_json or "{}")
-            except Exception:
-                pass
-
-            token_usage = {}
-            try:
-                token_usage = json.loads(m.token_usage_json or "{}")
-            except Exception:
-                pass
-
-            warnings = []
-            try:
-                warnings = json.loads(m.warnings_json or "[]")
-            except Exception:
-                pass
+            citations = [CitationItem(**c) for c in _parse_json(m.citations_json, [])]
+            evidence = [EvidenceItem(**e) for e in _parse_json(m.retrieved_evidence_json, [])]
+            timings = _parse_json(m.timings_json, {})
+            token_usage = _parse_json(m.token_usage_json, {})
+            warnings = _parse_json(m.warnings_json, [])
 
             # Check if an evaluation exists
             eval_record = self.db.query(EvaluationModel).filter(EvaluationModel.answer_id == m.answer_id).first() if m.answer_id else None

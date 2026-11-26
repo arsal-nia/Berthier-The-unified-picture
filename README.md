@@ -119,7 +119,8 @@ Add your `OPENAI_API_KEY` in `.env` if you wish to use live OpenAI models. If le
 ### 4. Run the Backend & Prototype
 
 ```bash
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+cd backend
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 - **Prototype UI:** Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.

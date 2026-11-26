@@ -10,7 +10,7 @@ from .models import (
     EvaluationMetricModel,
     generate_id,
 )
-from .session import init_db, get_db, get_db_context, engine, SessionLocal
+from .session import init_db, get_db, engine, SessionLocal
 
 __all__ = [
     "Base",
@@ -25,7 +25,6 @@ __all__ = [
     "generate_id",
     "init_db",
     "get_db",
-    "get_db_context",
     "engine",
     "SessionLocal",
 ]

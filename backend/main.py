@@ -1,4 +1,5 @@
-import os
+"""FastAPI application entry point for the Multi-Strategy RAG Platform."""
+
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI

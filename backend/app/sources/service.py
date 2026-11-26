@@ -1,5 +1,4 @@
 import os
-import shutil
 from typing import List, Optional
 from fastapi import UploadFile, HTTPException
 from sqlalchemy.orm import Session
@@ -13,11 +12,30 @@ class SourceService:
     def __init__(self, db: Session):
         self.db = db
 
-    def add_file_source(self, kb_id: str, file: UploadFile) -> SourceModel:
-        # Check Knowledge Base exists
+    def _ensure_kb_exists(self, kb_id: str):
         kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
         if not kb:
             raise HTTPException(status_code=404, detail="Knowledge base not found.")
+
+    def _to_response(self, s: SourceModel) -> SourceResponse:
+        chunk_count = self.db.query(func.count(ChunkModel.id)).filter(ChunkModel.source_id == s.id).scalar() or 0
+        return SourceResponse(
+            id=s.id,
+            knowledge_base_id=s.knowledge_base_id,
+            source_type=s.source_type,
+            source_name=s.source_name,
+            source_uri=s.source_uri,
+            status=s.status,
+            content_hash=s.content_hash,
+            chunk_count=chunk_count,
+            error_message=s.error_message,
+            metadata_json=s.metadata_dict,
+            created_at=s.created_at,
+            updated_at=s.updated_at,
+        )
+
+    def add_file_source(self, kb_id: str, file: UploadFile) -> SourceModel:
+        self._ensure_kb_exists(kb_id)
 
         ext = validate_file_extension(file.filename)
         clean_name = sanitize_filename(file.filename)
@@ -50,9 +68,7 @@ class SourceService:
         return source
 
     def add_url_source(self, kb_id: str, url: str) -> SourceModel:
-        kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
-        if not kb:
-            raise HTTPException(status_code=404, detail="Knowledge base not found.")
+        self._ensure_kb_exists(kb_id)
 
         validated_url = validate_url_for_ssrf(url)
         source_id = generate_id("src")
@@ -72,11 +88,16 @@ class SourceService:
         return source
 
     def add_youtube_source(self, kb_id: str, url: str) -> SourceModel:
-        kb = self.db.query(KnowledgeBaseModel).filter(KnowledgeBaseModel.id == kb_id).first()
-        if not kb:
-            raise HTTPException(status_code=404, detail="Knowledge base not found.")
+        self._ensure_kb_exists(kb_id)
 
         validated_url = validate_url_for_ssrf(url)
+        from app.ingestion.youtube_extractor import youtube_extractor
+        video_id = youtube_extractor.extract_video_id(validated_url)
+        if not video_id:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid YouTube URL: could not extract a valid 11-character YouTube video ID.",
+            )
         source_id = generate_id("src")
 
         source = SourceModel(
@@ -86,7 +107,7 @@ class SourceService:
             source_name=validated_url,
             source_uri=validated_url,
             status="pending",
-            metadata_dict={"youtube_url": validated_url},
+            metadata_dict={"youtube_url": validated_url, "video_id": video_id},
         )
         self.db.add(source)
         self.db.commit()
@@ -95,44 +116,11 @@ class SourceService:
 
     def list_sources(self, kb_id: str) -> List[SourceResponse]:
         sources = self.db.query(SourceModel).filter(SourceModel.knowledge_base_id == kb_id).order_by(SourceModel.created_at.desc()).all()
-        results = []
-        for s in sources:
-            chunk_count = self.db.query(func.count(ChunkModel.id)).filter(ChunkModel.source_id == s.id).scalar() or 0
-            results.append(SourceResponse(
-                id=s.id,
-                knowledge_base_id=s.knowledge_base_id,
-                source_type=s.source_type,
-                source_name=s.source_name,
-                source_uri=s.source_uri,
-                status=s.status,
-                content_hash=s.content_hash,
-                chunk_count=chunk_count,
-                error_message=s.error_message,
-                metadata_json=s.metadata_dict,
-                created_at=s.created_at,
-                updated_at=s.updated_at,
-            ))
-        return results
+        return [self._to_response(s) for s in sources]
 
     def get_source(self, source_id: str) -> Optional[SourceResponse]:
         s = self.db.query(SourceModel).filter(SourceModel.id == source_id).first()
-        if not s:
-            return None
-        chunk_count = self.db.query(func.count(ChunkModel.id)).filter(ChunkModel.source_id == s.id).scalar() or 0
-        return SourceResponse(
-            id=s.id,
-            knowledge_base_id=s.knowledge_base_id,
-            source_type=s.source_type,
-            source_name=s.source_name,
-            source_uri=s.source_uri,
-            status=s.status,
-            content_hash=s.content_hash,
-            chunk_count=chunk_count,
-            error_message=s.error_message,
-            metadata_json=s.metadata_dict,
-            created_at=s.created_at,
-            updated_at=s.updated_at,
-        )
+        return self._to_response(s) if s else None
 
     def delete_source(self, source_id: str) -> bool:
         s = self.db.query(SourceModel).filter(SourceModel.id == source_id).first()

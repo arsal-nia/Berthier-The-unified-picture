@@ -1,10 +1,16 @@
 import json
-from typing import Optional, List, Dict, Any
+from typing import Any, Optional, List
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.database.models import EvaluationModel, EvaluationMetricModel, MessageModel
 from app.evaluation.metrics import metric_evaluator, MetricEvaluationResult
 from app.schemas.evaluation import EvaluationResponse, MetricResult
+
+def _parse_json(raw: Optional[str], default: Any) -> Any:
+    try:
+        return json.loads(raw) if raw else default
+    except Exception:
+        return default
 
 class EvaluationEngine:
     def __init__(self, db: Session):
@@ -33,22 +39,11 @@ class EvaluationEngine:
         )
         question = user_msg.content if user_msg else "User inquiry"
 
-        # Extract retrieved context texts from evidence
-        try:
-            evidence = json.loads(msg.retrieved_evidence_json or "[]")
-            context_chunks = [e.get("text", "") for e in evidence if e.get("text")]
-        except Exception:
-            context_chunks = []
-
-        try:
-            timings = json.loads(msg.timings_json or "{}")
-        except Exception:
-            timings = {}
-
-        try:
-            token_usage = json.loads(msg.token_usage_json or "{}")
-        except Exception:
-            token_usage = {}
+        # Extract retrieved context, timings, and token usage from stored JSON
+        evidence = _parse_json(msg.retrieved_evidence_json, [])
+        context_chunks = [e.get("text", "") for e in evidence if e.get("text")]
+        timings = _parse_json(msg.timings_json, {})
+        token_usage = _parse_json(msg.token_usage_json, {})
 
         warnings = []
         metrics: List[MetricEvaluationResult] = []
@@ -190,11 +185,7 @@ class EvaluationEngine:
         return self._format_response(record)
 
     def _format_response(self, record: EvaluationModel) -> EvaluationResponse:
-        warnings = []
-        try:
-            warnings = json.loads(record.warnings_json or "[]")
-        except Exception:
-            pass
+        warnings = _parse_json(record.warnings_json, [])
 
         metrics = []
         for m in record.metrics:

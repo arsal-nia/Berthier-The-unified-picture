@@ -1,17 +1,12 @@
-import os
 import pytest
 from fastapi.testclient import TestClient
 from app.core.config import settings
 from app.database.session import init_db, SessionLocal
-from app.database.models import KnowledgeBaseModel, SourceModel, ChunkModel
-from app.knowledge_bases.service import KnowledgeBaseService
-from app.sources.service import SourceService
 from app.ingestion.pipeline import IngestionPipeline
 from app.retrieval.vector.strategy import VectorRAGStrategy
 from app.retrieval.graph.strategy import GraphRAGStrategy
 from app.retrieval.grep.strategy import GrepRAGStrategy
 from app.retrieval.hybrid.strategy import HybridRAGStrategy
-from app.evaluation.engine import EvaluationEngine
 from backend.main import app
 
 @pytest.fixture(scope="module")
@@ -54,6 +49,10 @@ def test_knowledge_base_crud(client):
     res = client.patch(f"/api/v1/knowledge-bases/{kb_id}", json={"name": "Updated Test KB"})
     assert res.status_code == 200
     assert res.json()["name"] == "Updated Test KB"
+
+    # Delete KB
+    res = client.delete(f"/api/v1/knowledge-bases/{kb_id}")
+    assert res.status_code == 204
 
 def test_end_to_end_ingestion_and_strategies(db_session, client):
     # 1. Create a Knowledge Base
@@ -156,6 +155,8 @@ def test_end_to_end_ingestion_and_strategies(db_session, client):
     assert no_ref_metrics["context_recall"]["metric_status"] == "unavailable"
     assert no_ref_metrics["answer_correctness"]["metric_status"] == "unavailable"
 
-    # Cleanup KB
+    # Cleanup KB and temporary test file
     del_res = client.delete(f"/api/v1/knowledge-bases/{kb_id}")
     assert del_res.status_code == 204
+    if test_file_path.exists():
+        test_file_path.unlink()

@@ -1,4 +1,3 @@
-from contextlib import contextmanager
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from app.core.config import settings
@@ -26,18 +25,5 @@ def get_db():
     db: Session = SessionLocal()
     try:
         yield db
-    finally:
-        db.close()
-
-@contextmanager
-def get_db_context():
-    """Context manager for background tasks and non-HTTP tasks."""
-    db: Session = SessionLocal()
-    try:
-        yield db
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
     finally:
         db.close()

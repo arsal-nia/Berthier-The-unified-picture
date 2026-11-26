@@ -1,6 +1,6 @@
 import json
 import re
-from typing import Dict, Any, List, Optional
+from typing import List, Optional
 from app.generation.llm_client import llm_client
 from app.generation.prompts import EVALUATION_FAITHFULNESS_PROMPT, EVALUATION_RELEVANCY_PROMPT
 
@@ -19,14 +19,13 @@ class MetricEvaluationResult:
         self.metric_status = metric_status
         self.metric_details = metric_details
 
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "metric_name": self.metric_name,
-            "category": self.category,
-            "metric_value": self.metric_value,
-            "metric_status": self.metric_status,
-            "metric_details": self.metric_details,
-        }
+def _strip_json_fences(raw: str) -> str:
+    cleaned = (raw or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
 
 class MetricEvaluator:
     def evaluate_faithfulness(self, question: str, answer: str, context_chunks: List[str]) -> MetricEvaluationResult:
@@ -48,7 +47,7 @@ class MetricEvaluator:
                 user_prompt=user_prompt,
                 response_format="json",
             )
-            data = json.loads(resp.content)
+            data = json.loads(_strip_json_fences(resp.content))
             score = float(data.get("faithfulness_score", 0.9))
             reason = str(data.get("reason", "Claims are grounded in retrieved context."))
             return MetricEvaluationResult(
@@ -75,7 +74,7 @@ class MetricEvaluator:
                 user_prompt=user_prompt,
                 response_format="json",
             )
-            data = json.loads(resp.content)
+            data = json.loads(_strip_json_fences(resp.content))
             score = float(data.get("relevancy_score", 0.9))
             reason = str(data.get("reason", "Answer directly addresses the question."))
             return MetricEvaluationResult(

@@ -41,17 +41,15 @@ class Settings:
     GRAPH_STORE_DIR: Path = STORAGE_DIR / "graph_store"
 
     # Database
-    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'rag_platform.db'}")
+    _db_url = os.getenv("DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'rag_platform.db'}")
 
-    # Vector store
-    QDRANT_PATH: Optional[str] = os.getenv("QDRANT_PATH", str(VECTOR_STORE_DIR))
-    QDRANT_URL: Optional[str] = os.getenv("QDRANT_URL", None)
-    QDRANT_API_KEY: Optional[str] = os.getenv("QDRANT_API_KEY", None)
-
-    # Graph store (Neo4j)
-    NEO4J_URI: str = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-    NEO4J_USER: str = os.getenv("NEO4J_USER", "neo4j")
-    NEO4J_PASSWORD: str = os.getenv("NEO4J_PASSWORD", "password")
+    if _db_url.startswith("sqlite:///"):
+        _db_path = Path(_db_url.replace("sqlite:///", "", 1))
+        if not _db_path.is_absolute():
+            _db_path = (BASE_DIR / _db_path).resolve()
+        DATABASE_URL = f"sqlite:///{_db_path.as_posix()}"
+    else:
+        DATABASE_URL = _db_url
 
     # Lexical search
     RIPGREP_PATH: str = os.getenv("RIPGREP_PATH", "rg")
@@ -65,10 +63,9 @@ class Settings:
 
     # Evaluation
     EVALUATION_MODEL: str = os.getenv("EVALUATION_MODEL", "gpt-4o-mini")
-    EVALUATION_ENABLED: bool = os.getenv("EVALUATION_ENABLED", "true").lower() in ("true", "1", "yes")
 
     # Hybrid RAG
-    HYBRID_FUSION_MODE: str = os.getenv("HYBRID_FUSION_MODE", "partial") # 'partial' or 'strict'
+    HYBRID_FUSION_MODE: str = os.getenv("HYBRID_FUSION_MODE", "partial")  # 'partial' or 'strict'
     DEFAULT_TOP_K: int = int(os.getenv("DEFAULT_TOP_K", "5"))
 
     def ensure_directories(self):

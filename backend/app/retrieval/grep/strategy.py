@@ -1,24 +1,20 @@
 import re
-import time
 from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 from app.database.models import ChunkModel, SourceModel
 from app.indexing.lexical_index import lexical_index_service
 from app.generation.llm_client import llm_client
 from app.generation.prompts import GREP_RAG_SYSTEM_PROMPT
-from app.retrieval.interfaces.strategy import BaseRAGStrategy, RetrievalResult
+from app.retrieval.interfaces.strategy import BaseRAGStrategy, RetrievalResult, COMMON_STOP_WORDS
 
 class GrepRAGStrategy(BaseRAGStrategy):
     def __init__(self, db: Session):
         self.db = db
 
     def _extract_search_terms(self, question: str) -> List[str]:
-        # Extract quoted terms first
         quoted = re.findall(r'"([^"]+)"', question)
-        # Extract candidate keywords
         words = re.findall(r"\b[A-Za-z0-9_\-\.]{3,}\b", question)
-        stop_words = {"what", "when", "where", "which", "who", "whom", "this", "that", "there", "their", "causes", "explain", "does", "have", "with", "from", "about"}
-        unquoted = [w for w in words if w.lower() not in stop_words]
+        unquoted = [w for w in words if w.lower() not in COMMON_STOP_WORDS]
         combined = quoted + unquoted
         return combined[:5] if combined else [question[:30]]
 
@@ -76,44 +72,4 @@ class GrepRAGStrategy(BaseRAGStrategy):
         }
 
     def run(self, question: str, knowledge_base_id: str, config: Dict[str, Any]) -> RetrievalResult:
-        t0 = time.time()
-        retrieved = self.retrieve(question, knowledge_base_id, config)
-        retrieval_ms = (time.time() - t0) * 1000
-
-        t1 = time.time()
-        gen_result = self.generate(question, retrieved, config)
-        generation_ms = (time.time() - t1) * 1000
-
-        llm_resp = gen_result.get("llm_response")
-        token_usage = {
-            "input_tokens": llm_resp.input_tokens if llm_resp else 0,
-            "output_tokens": llm_resp.output_tokens if llm_resp else 0,
-            "total_tokens": llm_resp.total_tokens if llm_resp else 0,
-            "cost_usd": llm_resp.estimated_cost_usd if llm_resp else 0.0,
-        }
-
-        citations = []
-        seen = set()
-        for item in retrieved:
-            key = (item["source_id"], item.get("page_number"))
-            if key not in seen:
-                seen.add(key)
-                citations.append({
-                    "source_id": item["source_id"],
-                    "source_name": item["source_name"],
-                    "source_type": item["source_type"],
-                    "chunk_id": item["chunk_id"],
-                    "page_number": item.get("page_number"),
-                    "timestamp": item.get("timestamp"),
-                    "snippet": item.get("snippet") or item["text"][:150],
-                })
-
-        return RetrievalResult(
-            strategy_name="grep",
-            answer=gen_result["answer"],
-            retrieved_chunks=retrieved,
-            citations=citations,
-            retrieval_latency_ms=retrieval_ms,
-            generation_latency_ms=generation_ms,
-            token_usage=token_usage,
-        )
+        return self.run_standard_pipeline("grep", question, knowledge_base_id, config)

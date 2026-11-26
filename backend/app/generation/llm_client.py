@@ -1,3 +1,4 @@
+import hashlib
 import json
 import math
 import re
@@ -152,8 +153,9 @@ class LLMClient:
             return vec
 
         for tok in tokens:
-            h = int(hash(tok))
-            idx = abs(h) % self.dim
+            digest = hashlib.md5(tok.encode("utf-8")).digest()
+            h = int.from_bytes(digest[:8], "little")
+            idx = h % self.dim
             vec[idx] += 1.0
 
         # L2 normalize

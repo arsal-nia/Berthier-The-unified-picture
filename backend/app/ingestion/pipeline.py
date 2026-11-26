@@ -20,6 +20,7 @@ class IngestionPipeline:
             raise ValueError(f"Source with ID '{source_id}' not found.")
 
         kb_id = source.knowledge_base_id
+        prev_status = source.status
         source.status = "extracting"
         self.db.commit()
 
@@ -45,8 +46,11 @@ class IngestionPipeline:
             full_text = "".join(c.text for c in raw_chunks)
             new_hash = hashlib.sha256(full_text.encode("utf-8")).hexdigest()
 
-            if source.content_hash == new_hash and source.status == "completed":
-                # Unchanged content, no re-indexing needed
+            if source.content_hash == new_hash and prev_status == "completed":
+                # Unchanged content, restore completed status and skip re-indexing
+                source.status = "completed"
+                source.error_message = None
+                self.db.commit()
                 return {"source_id": source_id, "status": "unchanged", "chunk_count": len(raw_chunks)}
 
             source.content_hash = new_hash
