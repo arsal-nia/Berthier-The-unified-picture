@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluation &amp; Citations — Knowledge Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/evaluation.css" />
+</head>
+<body class="font-sans antialiased bg-[#faf8f2] text-[#18342a] min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+  <header class="w-full pt-7 pb-4 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto flex items-center justify-between relative z-50">
+    <a href="index.html" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 flex items-center justify-center text-[#1c382e] transition-transform duration-300 group-hover:scale-105">
+        <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 4C14 4 11 6.5 9.5 9.5C7.5 10 5.5 12 5.5 14.8C5.5 16.5 6.3 18 7.5 19C6.8 20.2 6.5 21.6 6.5 23C6.5 26.2 9.2 29 12.5 29C13.3 29 14.1 28.8 14.8 28.4C15.8 30 17.5 31 19.5 31C22.2 31 24.5 29.2 25.1 26.8C25.7 27 26.3 27.1 27 27.1C30 27.1 32.5 24.7 32.5 21.7C32.5 20.3 32 19 31.1 18.1C31.9 17 32.5 15.5 32.5 13.8C32.5 10.7 30 8.3 27 8.3C26.4 8.3 25.8 8.4 25.2 8.6C23.8 5.8 21.2 4 18 4Z" stroke="#1d382e" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M18 6V29" stroke="#1d382e" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M14 11.5C15.5 13 16.8 14.8 18 16" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M22 11.5C20.5 13 19.2 14.8 18 16" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M11 17.5C13 18.8 16 19.8 18 21.5" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M25 17.5C23 18.8 20 19.8 18 21.5" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M13.5 24.5C15.2 25.2 17 25.8 18 27.2" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M22.5 24.5C20.8 25.2 19 25.8 18 27.2" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-serif text-[22px] font-semibold text-[#18342a] tracking-tight leading-none">Knowledge Studio</span>
+        <span class="text-[8.5px] tracking-[0.3em] font-semibold text-[#546e62] uppercase mt-1">RAG · SEARCH · AI</span>
+      </div>
+    </a>
+
+    <nav id="mainNav" class="hidden md:flex items-center gap-6 lg:gap-8 text-[14.5px] font-medium text-[#4f645a]">
+      <a href="index.html" class="hover:text-[#18342a] transition-colors relative pb-1">Home</a>
+      <a href="knowledge-base.html" class="hover:text-[#18342a] transition-colors relative pb-1">Knowledge Base</a>
+      <a href="chat.html" class="hover:text-[#18342a] transition-colors relative pb-1">Chat</a>
+      <a href="evaluation.html" class="text-[#19352b] font-semibold relative pb-1 transition-colors">
+        Evaluation
+        <span class="nav-indicator absolute bottom-0 left-0 w-full h-[2px] bg-[#19352b] rounded-full"></span>
+      </a>
+      <a href="about.html" class="hover:text-[#18342a] transition-colors relative pb-1">About Us</a>
+      <a href="feedback.html" class="hover:text-[#18342a] transition-colors relative pb-1">Feedback</a>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <a href="chat.html" class="bg-[#244238] hover:bg-[#183229] text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-200">
+        Open Chat Studio
+      </a>
+    </div>
+  </header>
+
+  <div id="mobileNav" class="flex md:hidden items-center justify-around text-xs font-semibold text-[#4f645a] py-2.5 border-y border-[#e8ece7] bg-[#f5f3ec]/90 backdrop-blur-xs px-4 sticky top-0 z-40">
+    <a href="index.html" class="hover:text-[#18342a]">Home</a>
+    <a href="knowledge-base.html" class="hover:text-[#18342a]">Knowledge Base</a>
+    <a href="chat.html" class="hover:text-[#18342a]">Chat</a>
+    <a href="evaluation.html" class="text-[#19352b] font-bold">Evaluation</a>
+    <a href="about.html" class="hover:text-[#18342a]">About</a>
+    <a href="feedback.html" class="hover:text-[#18342a]">Feedback</a>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8">
+
+    <!-- Page Header -->
+    <section class="pb-4 border-b border-[#e8e6dc]">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f3ec] border border-[#e8e6dc] font-mono text-[10.5px] uppercase tracking-widest text-[#4f645a] mb-2.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#2b6579]"></span>
+        Selected-Answer Evaluation &amp; Grounding Provenance
+      </div>
+      <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] text-[#18342a] tracking-tight leading-tight">
+        Evaluation &amp; Citations Inspector
+      </h1>
+      <p class="text-[#4f645a] text-[15px] max-w-2xl mt-1.5">
+        Inspect source citations, retrieved evidence passages, and run quantitative RAG evaluation metrics on any generated answer.
+      </p>
+    </section>
+
+    <!-- Selector Bar -->
+    <section class="bg-[#f5f3ec] rounded-2xl p-5 border border-[#e8e6dc] shadow-soft grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label for="evalKbSelector" class="block font-mono text-[10.5px] uppercase tracking-wider text-[#4f645a] font-semibold mb-1.5">Knowledge Base</label>
+        <select id="evalKbSelector" class="w-full px-3.5 py-2.5 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-xs font-semibold text-[#18342a] outline-none"></select>
+      </div>
+      <div>
+        <label for="evalConvSelector" class="block font-mono text-[10.5px] uppercase tracking-wider text-[#4f645a] font-semibold mb-1.5">Conversation</label>
+        <select id="evalConvSelector" class="w-full px-3.5 py-2.5 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-xs font-semibold text-[#18342a] outline-none"></select>
+      </div>
+      <div>
+        <label for="evalAnswerSelector" class="block font-mono text-[10.5px] uppercase tracking-wider text-[#4f645a] font-semibold mb-1.5">Generated Answer</label>
+        <select id="evalAnswerSelector" class="w-full px-3.5 py-2.5 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-xs font-semibold text-[#18342a] outline-none"></select>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="evalEmptyPanel" class="bg-[#f5f3ec] rounded-3xl border border-[#e8e6dc] p-12 text-center space-y-3">
+      <h2 class="font-serif text-2xl text-[#18342a]">No Answer Selected</h2>
+      <p class="text-sm text-[#4f645a] max-w-md mx-auto">
+        Ask a question in <a href="chat.html" class="font-semibold text-[#2b6579] underline">Chat Studio</a> first, then return here to inspect citations and run evaluation metrics.
+      </p>
+    </section>
+
+    <!-- Active Answer & Evaluation Workspace -->
+    <div id="evalAnswerPanel" class="hidden space-y-8">
+
+      <!-- Answer Summary Card -->
+      <section class="bg-white rounded-3xl border border-[#e8e6dc] p-6 sm:p-8 shadow-soft space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#e8e6dc]">
+          <div class="flex items-center gap-2.5">
+            <span id="evalStrategyBadge" class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#e5efe9] text-[#18342a] border border-[#cce1d5]">VECTOR RAG</span>
+            <span id="evalLatencyBadge" class="font-mono text-xs text-[#4f645a]">—</span>
+          </div>
+          <span id="evalAnswerIdLabel" class="font-mono text-[11px] text-[#62776c]"></span>
+        </div>
+        <div>
+          <span class="font-mono text-[10.5px] uppercase tracking-wider text-[#4f645a] font-semibold">Question</span>
+          <h2 id="evalQuestionText" class="font-serif text-xl text-[#18342a] mt-1"></h2>
+        </div>
+        <div>
+          <span class="font-mono text-[10.5px] uppercase tracking-wider text-[#4f645a] font-semibold">Generated Answer</span>
+          <p id="evalAnswerText" class="text-sm text-[#273931] leading-relaxed mt-1 whitespace-pre-wrap"></p>
+        </div>
+      </section>
+
+      <!-- Evaluation Runner & Metrics -->
+      <section class="bg-[#f5f3ec] rounded-3xl border border-[#e8e6dc] p-6 sm:p-8 shadow-soft space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-2xl text-[#18342a]">Selected-Answer Evaluation</h2>
+            <p id="evalModelInfo" class="font-mono text-xs text-[#4f645a] mt-1">Run faithfulness, relevancy, precision, recall, and performance checks.</p>
+          </div>
+          <button id="btnRunEvaluation" type="button" class="bg-[#244238] hover:bg-[#183229] text-white text-xs font-semibold px-6 py-3 rounded-full shadow-soft transition-colors">
+            Run Selected-Answer Evaluation
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="refAnswerInput" class="block text-xs font-semibold text-[#244238] mb-1">Reference Answer (Optional — enables Answer Correctness)</label>
+            <textarea id="refAnswerInput" rows="2" placeholder="Provide ground-truth answer if available..." class="w-full p-3 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-xs text-[#18342a] outline-none"></textarea>
+          </div>
+          <div>
+            <label for="refContextsInput" class="block text-xs font-semibold text-[#244238] mb-1">Reference Contexts (Optional, one per line — enables Context Recall)</label>
+            <textarea id="refContextsInput" rows="2" placeholder="Paste expected context passages..." class="w-full p-3 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-xs text-[#18342a] outline-none"></textarea>
+          </div>
+        </div>
+
+        <div id="evalMetricsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Citations & Retrieved Evidence Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section class="lg:col-span-5 bg-[#f5f3ec] rounded-3xl border border-[#e8e6dc] p-6 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl text-[#18342a]">Citations</h3>
+            <span id="citationsCountBadge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#faf8f2] border border-[#e8e6dc]">0</span>
+          </div>
+          <div id="evalCitationsList" class="space-y-3 max-h-[420px] overflow-y-auto"></div>
+        </section>
+
+        <section class="lg:col-span-7 bg-[#f5f3ec] rounded-3xl border border-[#e8e6dc] p-6 shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-xl text-[#18342a]">Retrieved Evidence Chunks</h3>
+            <span id="evidenceCountBadge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#faf8f2] border border-[#e8e6dc]">0</span>
+          </div>
+          <div id="evalEvidenceList" class="space-y-3 max-h-[420px] overflow-y-auto"></div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="bg-[#18342a] text-white pt-10 pb-8 mt-12 border-t border-[#23483b]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7d998c] gap-4">
+      <div>© 2026 Knowledge Studio — Multi-Strategy RAG Platform</div>
+      <div class="flex items-center gap-6">
+        <a href="knowledge-base.html" class="hover:text-white transition-colors">Knowledge Base</a>
+        <a href="chat.html" class="hover:text-white transition-colors">Chat Studio</a>
+        <a href="about.html" class="hover:text-white transition-colors">About</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/evaluation.js"></script>
+</body>
+</html>

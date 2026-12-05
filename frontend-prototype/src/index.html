@@ -1,312 +1,1158 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Multi-Strategy RAG Platform Prototype</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Studio — RAG · SEARCH · AI</title>
+
+  <!-- Google Fonts: Newsreader (Serif) & Plus Jakarta Sans (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/index.css" />
 </head>
-<body>
-  <header>
-    <div class="brand-title">
-      <span>⚡ Multi-Strategy RAG Platform</span>
-      <span class="brand-badge">PROTOTYPE</span>
-    </div>
-    <div id="system-status" style="font-size: 0.85rem; color: var(--text-muted);">
-      Ready
+
+<body
+  class="font-sans antialiased bg-[#faf8f2] text-[#273931] min-h-screen selection:bg-[#d0e5d9] selection:text-[#183429]">
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+  <header class="w-full pt-7 pb-4 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto flex items-center justify-between relative z-50">
+    <a href="index.html" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 flex items-center justify-center text-[#1c382e] transition-transform duration-300 group-hover:scale-105">
+        <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 4C14 4 11 6.5 9.5 9.5C7.5 10 5.5 12 5.5 14.8C5.5 16.5 6.3 18 7.5 19C6.8 20.2 6.5 21.6 6.5 23C6.5 26.2 9.2 29 12.5 29C13.3 29 14.1 28.8 14.8 28.4C15.8 30 17.5 31 19.5 31C22.2 31 24.5 29.2 25.1 26.8C25.7 27 26.3 27.1 27 27.1C30 27.1 32.5 24.7 32.5 21.7C32.5 20.3 32 19 31.1 18.1C31.9 17 32.5 15.5 32.5 13.8C32.5 10.7 30 8.3 27 8.3C26.4 8.3 25.8 8.4 25.2 8.6C23.8 5.8 21.2 4 18 4Z" stroke="#1d382e" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M18 6V29" stroke="#1d382e" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M14 11.5C15.5 13 16.8 14.8 18 16" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M22 11.5C20.5 13 19.2 14.8 18 16" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M11 17.5C13 18.8 16 19.8 18 21.5" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M25 17.5C23 18.8 20 19.8 18 21.5" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M13.5 24.5C15.2 25.2 17 25.8 18 27.2" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M22.5 24.5C20.8 25.2 19 25.8 18 27.2" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-serif text-[22px] font-semibold text-[#18342a] tracking-tight leading-none">Knowledge Studio</span>
+        <span class="text-[8.5px] tracking-[0.3em] font-semibold text-[#546e62] uppercase mt-1">RAG · SEARCH · AI</span>
+      </div>
+    </a>
+
+    <nav id="mainNav" class="hidden md:flex items-center gap-6 lg:gap-8 text-[14.5px] font-medium text-[#4f645a]">
+      <a href="index.html" id="navHome" class="text-[#19352b] font-semibold relative pb-1 transition-colors">Home<span class="nav-indicator absolute bottom-0 left-0 w-full h-[2px] bg-[#19352b] rounded-full"></span></a>
+      <a href="knowledge-base.html" id="navKb" class="hover:text-[#18342a] transition-colors relative pb-1">Knowledge Base</a>
+      <a href="chat.html" id="navChat" class="hover:text-[#18342a] transition-colors relative pb-1">Chat</a>
+      <a href="evaluation.html" id="navEval" class="hover:text-[#18342a] transition-colors relative pb-1">Evaluation</a>
+      <a href="about.html" id="navAbout" class="hover:text-[#18342a] transition-colors relative pb-1">About Us</a>
+      <a href="feedback.html" id="navFeedback" class="hover:text-[#18342a] transition-colors relative pb-1">Feedback</a>
+    </nav>
+
+    <div id="navActions" class="flex items-center gap-4">
+      <a href="chat.html" class="bg-[#244238] hover:bg-[#183229] text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-200">
+        Open Chat Studio
+      </a>
     </div>
   </header>
 
-  <div class="main-grid">
-    <!-- LEFT SIDEBAR -->
-    <div class="sidebar">
-      <!-- SECTION A: Knowledge Base Selection -->
-      <section class="card" id="section-kb">
-        <div class="section-label">Section A</div>
-        <div class="card-header">
-          <h2 class="card-title">Knowledge Base</h2>
-        </div>
-        
-        <label for="kb-select" style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Active Knowledge Base:</label>
-        <select id="kb-select"></select>
+  <div id="mobileNav" class="flex md:hidden items-center justify-around text-xs font-semibold text-[#4f645a] py-2.5 border-y border-[#e8ece7] bg-[#f5f3ec]/90 backdrop-blur-xs px-4 sticky top-0 z-40">
+    <a href="index.html" id="mNavHome" class="text-[#19352b] font-bold">Home</a>
+    <a href="knowledge-base.html" id="mNavKb" class="hover:text-[#18342a]">Knowledge Base</a>
+    <a href="chat.html" id="mNavChat" class="hover:text-[#18342a]">Chat</a>
+    <a href="evaluation.html" id="mNavEval" class="hover:text-[#18342a]">Evaluation</a>
+    <a href="about.html" id="mNavAbout" class="hover:text-[#18342a]">About</a>
+    <a href="feedback.html" id="mNavFeedback" class="hover:text-[#18342a]">Feedback</a>
+  </div>
 
-        <div id="kb-stats" style="margin: 10px 0; font-size: 0.85rem; color: var(--text-muted);">
-          <span>Sources: <strong id="kb-source-count" style="color: var(--text-main);">0</strong></span> | 
-          <span>Chunks: <strong id="kb-chunk-count" style="color: var(--text-main);">0</strong></span> | 
-          <span>Status: <span id="kb-status-badge" class="status-badge status-ready">Ready</span></span>
-        </div>
+  <!-- ==================== SECTION: HOME (HERO, FEATURES, HOW IT WORKS, STUDIO PREVIEW) ==================== -->
+  <div id="section-home">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative pt-10 pb-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
-        <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <button id="btn-show-new-kb" class="btn-secondary" style="flex: 1;">+ New KB</button>
-          <button id="btn-delete-kb" class="btn-danger">Delete</button>
-        </div>
+        <!-- Left Column: Copy & CTAs -->
+        <div class="lg:col-span-5 z-20">
+          <p class="text-xs tracking-[0.22em] font-bold text-[#4c7062] uppercase mb-4">
+            YOUR KNOWLEDGE. AMPLIFIED.
+          </p>
+          <h1 class="font-serif text-5xl sm:text-6xl text-[#18342a] leading-[1.12] tracking-tight mb-6">
+            Find answers in<br />
+            your documents,<br />
+            <span class="text-[#2b6579]">web and videos.</span>
+          </h1>
+          <p class="text-[#556960] text-[15.5px] leading-relaxed max-w-md mb-9">
+            Knowledge Studio is a powerful RAG platform that helps you chat with your own data — PDFs, websites and
+            YouTube videos. Get accurate, cited answers in seconds.
+          </p>
 
-        <!-- Hidden New KB Form -->
-        <div id="new-kb-form" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);">
-          <input type="text" id="new-kb-name" placeholder="Knowledge Base Name">
-          <input type="text" id="new-kb-desc" placeholder="Description (optional)">
-          <div style="display: flex; gap: 8px;">
-            <button id="btn-create-kb" style="flex: 1;">Create</button>
-            <button id="btn-cancel-kb" class="btn-secondary">Cancel</button>
-          </div>
-        </div>
-      </section>
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-5">
+            <a href="chat.html"
+              class="bg-[#234238] hover:bg-[#173027] text-white text-[15px] font-medium px-6 py-3.5 rounded-full inline-flex items-center gap-2 shadow-soft hover:shadow-float transition-all duration-300 group">
+              <span>Start Exploring</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
 
-      <!-- SECTION B: Add Sources & Ingestion -->
-      <section class="card" id="section-sources">
-        <div class="section-label">Section B</div>
-        <div class="card-header">
-          <h2 class="card-title">Sources & Ingestion</h2>
-        </div>
-
-        <!-- Document Upload -->
-        <div style="margin-bottom: 12px;">
-          <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Upload Document (PDF, DOCX, TXT, PPTX):</label>
-          <input type="file" id="file-upload-input" accept=".pdf,.docx,.txt,.pptx" style="font-size: 0.85rem; margin-bottom: 6px; width: 100%;">
-          <button id="btn-upload-file" class="btn-secondary" style="width: 100%;">Upload Document</button>
-        </div>
-
-        <!-- Web URL -->
-        <div style="margin-bottom: 12px;">
-          <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Add Website URL:</label>
-          <div style="display: flex; gap: 6px;">
-            <input type="url" id="url-input" placeholder="https://example.com/article" style="margin-bottom: 0;">
-            <button id="btn-add-url" class="btn-secondary">Add</button>
-          </div>
-        </div>
-
-        <!-- YouTube URL -->
-        <div style="margin-bottom: 14px;">
-          <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Add YouTube Video URL:</label>
-          <div style="display: flex; gap: 6px;">
-            <input type="url" id="yt-input" placeholder="https://youtube.com/watch?v=..." style="margin-bottom: 0;">
-            <button id="btn-add-yt" class="btn-secondary">Add</button>
+            <a href="#demo"
+              class="inline-flex items-center gap-3 text-[#1f3d32] font-semibold text-[15px] hover:text-[#132820] transition-colors py-2 px-2">
+              <span
+                class="w-9 h-9 rounded-full border border-[#cbd8d1] bg-white flex items-center justify-center text-[#213f34] shadow-sm hover:scale-105 transition-transform">
+                <svg class="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+              <span>Watch Demo</span>
+            </a>
           </div>
         </div>
 
-        <!-- Ingestion Job Trigger -->
-        <button id="btn-trigger-ingestion" style="width: 100%; margin-bottom: 14px; background-color: var(--accent-success);">
-          ⚙️ Process & Index Knowledge Base
-        </button>
+        <!-- Right Column: Interactive 3D Mockup Composition -->
+        <div class="lg:col-span-7 relative flex items-center justify-center min-h-[480px] lg:min-h-[520px]">
 
-        <div id="job-status-banner" style="display: none; padding: 8px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 12px; background: rgba(59, 130, 246, 0.1); border: 1px solid var(--accent-primary);">
-          Job Running...
-        </div>
+          <!-- Architectural Backdrop: Stone Podium & Monstera Plant Assets -->
+          <div class="absolute inset-y-0 -right-8 w-[115%] h-full pointer-events-none overflow-hidden select-none z-0">
+            <img src="assets/hero-backdrop.jpg" alt="Architectural backdrop"
+              class="w-full h-full object-cover object-right opacity-95" />
+            <!-- Gentle gradient masks for organic blend -->
+            <div
+              class="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#faf8f2] via-[#faf8f2]/60 to-transparent">
+            </div>
+            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#faf8f2] to-transparent"></div>
+            <div class="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#faf8f2] to-transparent"></div>
+          </div>
 
-        <!-- Sources Table -->
-        <label style="font-size: 0.8rem; color: var(--text-muted);">Current Sources:</label>
-        <div style="max-height: 220px; overflow-y: auto;">
-          <table class="sources-table">
-            <thead>
-              <tr>
-                <th>Source</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Chunks</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="sources-table-body">
-              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No sources added yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <!-- Relative Container for Floating Nodes -->
+          <div class="relative z-10 w-full max-w-[580px] py-6 flex items-center justify-center">
 
-      <!-- SECTION F: Conversation History -->
-      <section class="card" id="section-history">
-        <div class="section-label">Section F</div>
-        <div class="card-header">
-          <h2 class="card-title">Conversation History</h2>
-          <button id="btn-new-chat" class="btn-secondary" style="font-size: 0.75rem; padding: 4px 8px;">+ Clear Session</button>
-        </div>
-        <div id="history-list" style="max-height: 240px; overflow-y: auto;">
-          <p style="font-size: 0.85rem; color: var(--text-muted);">No queries in this session yet.</p>
-        </div>
-      </section>
-    </div>
+            <!-- Left Floating Input Source Cards Stack -->
+            <div class="absolute -left-3 sm:left-1 top-1/2 -translate-y-1/2 flex flex-col gap-3.5 z-30">
 
-    <!-- RIGHT MAIN CONTENT PANE -->
-    <div class="content-pane">
-      <!-- SECTION C: Chat Configuration -->
-      <section class="card" id="section-chat-config">
-        <div class="section-label">Section C</div>
-        <div class="card-header">
-          <h2 class="card-title">Select Retrieval Strategy & Ask</h2>
-        </div>
+              <!-- Source 1: PDF Documents -->
+              <div
+                class="bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-badge border border-white flex flex-col items-center justify-center w-24 sm:w-26 text-center transition-all duration-300 hover:-translate-y-1 cursor-default">
+                <div
+                  class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center text-[#e23636] mb-1.5 shadow-2xs">
+                  <!-- Adobe PDF Icon -->
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9.5 8.5h-2v3h-1.5v-7h3.5c1.1 0 2 .9 2 2s-.9 2-2 2zm6 3h-3.5v-7h3.5c1.1 0 2 .9 2 2v3c0 1.1-.9 2-2 2zm5-5.5h-2.5v1.5h2v1.5h-2V14.5H19v1.5h-3.5v-7H19v1.5z" />
+                  </svg>
+                </div>
+                <span class="text-xs font-bold text-[#1a3328]">PDF</span>
+                <span class="text-[10px] text-[#6d7e76]">Documents</span>
+              </div>
 
-        <div class="strategy-selector-group">
-          <label class="strategy-radio-label selected" data-strat="vector">
-            <input type="radio" name="rag-strategy" value="vector" checked>
-            Vector RAG
-          </label>
-          <label class="strategy-radio-label" data-strat="graph">
-            <input type="radio" name="rag-strategy" value="graph">
-            Graph RAG
-          </label>
-          <label class="strategy-radio-label" data-strat="grep">
-            <input type="radio" name="rag-strategy" value="grep">
-            GrepRAG
-          </label>
-          <label class="strategy-radio-label" data-strat="hybrid">
-            <input type="radio" name="rag-strategy" value="hybrid">
-            Hybrid RAG (Fusion)
-          </label>
-        </div>
+              <!-- Source 2: Web Pages -->
+              <div
+                class="bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-badge border border-white flex flex-col items-center justify-center w-24 sm:w-26 text-center transition-all duration-300 hover:-translate-y-1 cursor-default">
+                <div
+                  class="w-9 h-9 rounded-xl bg-cyan-50 flex items-center justify-center text-[#218195] mb-1.5 shadow-2xs">
+                  <!-- Web Globe Icon -->
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path
+                      d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                    </path>
+                  </svg>
+                </div>
+                <span class="text-xs font-bold text-[#1a3328]">Web</span>
+                <span class="text-[10px] text-[#6d7e76]">Pages</span>
+              </div>
 
-        <textarea id="question-input" rows="3" placeholder="Enter your question about the selected knowledge base..."></textarea>
-        
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.8rem; color: var(--text-muted);" id="strategy-desc">
-            Vector RAG: Semantic retrieval using embeddings and vector similarity.
-          </span>
-          <button id="btn-ask-query" style="padding: 10px 24px;">Ask Question 🚀</button>
-        </div>
-      </section>
+              <!-- Source 3: YouTube Videos -->
+              <div
+                class="bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-badge border border-white flex flex-col items-center justify-center w-24 sm:w-26 text-center transition-all duration-300 hover:-translate-y-1 cursor-default">
+                <div
+                  class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center text-[#e52d27] mb-1.5 shadow-2xs">
+                  <!-- YouTube Play Icon -->
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path
+                      d="M21.582 6.186a2.506 2.506 0 0 0-1.768-1.782C18.254 4 12 4 12 4s-6.254 0-7.814.404a2.506 2.506 0 0 0-1.768 1.782A26.07 26.07 0 0 0 2 12a26.07 26.07 0 0 0 .418 5.814 2.506 2.506 0 0 0 1.768 1.782C5.746 20 12 20 12 20s6.254 0 7.814-.404a2.506 2.506 0 0 0 1.768-1.782A26.07 26.07 0 0 0 22 12a26.07 26.07 0 0 0-.418-5.814zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" />
+                  </svg>
+                </div>
+                <span class="text-xs font-bold text-[#1a3328]">YouTube</span>
+                <span class="text-[10px] text-[#6d7e76]">Videos</span>
+              </div>
 
-      <!-- SECTION D: Answer & Citations -->
-      <section class="card" id="section-answer">
-        <div class="section-label">Section D</div>
-        <div class="card-header">
-          <h2 class="card-title">Generated Answer & Supporting Evidence</h2>
-          <div id="answer-meta" style="font-size: 0.8rem; color: var(--text-muted);"></div>
-        </div>
+            </div>
 
-        <div id="answer-container">
-          <div class="answer-box" id="answer-text">
-            Submit a question above to see the generated answer and retrieved evidence.
+            <!-- Connecting Curved Lines SVG -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 540 380" fill="none">
+              <!-- Curve from PDF to Center Window -->
+              <path d="M 105 105 C 160 105, 175 175, 215 175" stroke="#79a38f" stroke-width="1.8" stroke-dasharray="4 3"
+                opacity="0.8" />
+              <!-- Curve from Web to Center Window -->
+              <path d="M 105 190 C 150 190, 175 190, 215 190" stroke="#79a38f" stroke-width="1.8" stroke-dasharray="4 3"
+                opacity="0.8" />
+              <!-- Curve from YouTube to Center Window -->
+              <path d="M 105 275 C 160 275, 175 205, 215 205" stroke="#79a38f" stroke-width="1.8" stroke-dasharray="4 3"
+                opacity="0.8" />
+            </svg>
+
+            <!-- Central Knowledge Studio Chat UI Card -->
+            <div
+              class="ml-16 sm:ml-20 w-[310px] sm:w-[355px] bg-white/95 backdrop-blur-md rounded-2xl shadow-deep border border-white/90 p-5 z-30">
+              <!-- Card Header -->
+              <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-gray-100">
+                <div class="flex items-center gap-2">
+                  <div
+                    class="w-6 h-6 rounded-full bg-[#1e3c30] flex items-center justify-center text-white text-[11px] font-bold">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                  </div>
+                  <span class="text-xs font-semibold text-[#1a3328]">Knowledge Studio</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                  <!-- Small User avatar -->
+                  <div
+                    class="w-5 h-5 rounded-full bg-[#e2ede6] text-[#244537] text-[10px] flex items-center justify-center font-bold">
+                    Y
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chat Message Sequence -->
+              <div class="space-y-3.5">
+                <!-- User Message -->
+                <div class="flex justify-end items-center gap-2">
+                  <div
+                    class="bg-[#edf3f6] rounded-2xl rounded-tr-sm px-3.5 py-2 text-[12px] text-[#243c3d] font-medium leading-snug">
+                    What is machine learning?
+                  </div>
+                </div>
+
+                <!-- AI Response -->
+                <div class="flex items-start gap-2.5">
+                  <div
+                    class="w-6 h-6 rounded-full bg-[#254639] flex-shrink-0 flex items-center justify-center text-white text-[10px] mt-0.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+                    </svg>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-[12px] leading-relaxed text-[#2c3e35]">
+                      Machine learning is a subset of AI that allows systems to learn from data and improve over time...
+                    </p>
+
+                    <!-- Sources Row -->
+                    <div class="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center gap-1.5">
+                      <span class="text-[10px] font-semibold text-[#667a70] mr-1">Sources:</span>
+                      <span
+                        class="inline-flex items-center gap-1 bg-[#edf5f9] text-[#266275] px-2 py-0.5 rounded text-[10px] font-medium border border-[#d6e7f0]">
+                        <svg class="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+                          <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z" />
+                        </svg>
+                        PDF 1
+                      </span>
+                      <span
+                        class="inline-flex items-center gap-1 bg-[#eaf3ee] text-[#2c614b] px-2 py-0.5 rounded text-[10px] font-medium border border-[#d1e6dc]">
+                        <svg class="w-2.5 h-2.5 stroke-current fill-none" viewBox="0 0 24 24">
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M2 12h20" />
+                        </svg>
+                        Web 2
+                      </span>
+                      <span
+                        class="inline-flex items-center gap-1 bg-[#f9ecec] text-[#a03030] px-2 py-0.5 rounded text-[10px] font-medium border border-[#f2d2d2]">
+                        <svg class="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                        YouTube 3
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Floating Badge: Cited & Verified -->
+            <div
+              class="absolute -right-2 sm:-right-4 top-20 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 shadow-badge border border-white flex flex-col items-center justify-center text-center z-40 transition-transform duration-300 hover:scale-105 cursor-default">
+              <div class="w-8 h-8 rounded-full bg-[#dbece1] text-[#285d43] flex items-center justify-center mb-1">
+                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-[#1a3328] leading-tight">Cited &amp;</span>
+              <span class="text-xs font-bold text-[#1a3328] leading-tight">Verified</span>
+              <!-- Sparkles -->
+              <div class="absolute -top-1.5 -right-1.5 text-[#3e7e60]">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M12 2L13.8 8.2L20 10L13.8 11.8L12 18L10.2 11.8L4 10L10.2 8.2L12 2Z" />
+                </svg>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        <!-- Hybrid Details (if applicable) -->
-        <div id="hybrid-summary-container" style="display: none; margin-top: 14px;">
-          <h3 style="font-size: 0.9rem; font-weight: 600; color: #a78bfa; margin-bottom: 6px;">Hybrid Synthesis Details:</h3>
-          <div id="hybrid-branches" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;"></div>
-          <div id="hybrid-claims" style="font-size: 0.85rem; color: var(--text-muted); background: var(--bg-primary); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color);"></div>
-        </div>
+      </div>
+    </section>
 
-        <!-- Citations List -->
-        <div style="margin-top: 14px;">
-          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Citations:</h3>
-          <div id="citations-list" style="display: flex; flex-wrap: wrap; gap: 6px;">
-            <span style="font-size: 0.8rem; color: var(--text-muted);">No citations yet.</span>
+    <!-- ==================== SECTION 2: MULTI-SOURCE KNOWLEDGE BASE ==================== -->
+    <section id="features" class="py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-[#e8ece7]">
+
+      <!-- Section Header (2 Columns) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-14">
+        <div class="md:col-span-7">
+          <p class="text-xs tracking-[0.22em] font-bold text-[#4c7062] uppercase mb-2">
+            MULTI-SOURCE KNOWLEDGE BASE
+          </p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-[44px] text-[#18342a] leading-tight tracking-tight">
+            More Sources, Better Answers.
+          </h2>
+        </div>
+        <div class="md:col-span-5 md:pl-6">
+          <p class="text-[#556960] text-[15px] leading-relaxed">
+            Upload your documents, crawl websites or add YouTube videos. Our system processes and indexes everything, so
+            you can ask questions in natural language.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Feature Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+
+        <!-- Card 1: PDF Document Parsing -->
+        <div
+          class="bg-[#f5f3ec] rounded-3xl p-8 border border-[#e8e6dc] transition-all duration-300 hover:shadow-soft hover:-translate-y-1 flex flex-col justify-between min-h-[360px] relative overflow-hidden group">
+          <div>
+            <!-- Icon Circle -->
+            <div class="w-12 h-12 rounded-full bg-[#dbe7df] text-[#2d5c47] flex items-center justify-center mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+
+            <h3 class="font-semibold text-xl text-[#18342a] mb-2.5">
+              PDF Document Parsing
+            </h3>
+            <p class="text-[14.5px] leading-relaxed text-[#5a6e64]">
+              Extract text, tables and structure from your PDFs with high accuracy.
+            </p>
+          </div>
+
+          <div>
+            <!-- Minimalist Vector Illustration of Document -->
+            <div class="my-5 flex justify-end pr-2">
+              <div
+                class="w-24 h-28 bg-white rounded-xl shadow-sm border border-gray-100 p-2.5 relative transform transition-transform group-hover:scale-105">
+                <div class="w-7 h-2.5 rounded-sm bg-gray-200 mb-2"></div>
+                <div class="space-y-1.5">
+                  <div class="h-1.5 bg-gray-200 rounded w-full"></div>
+                  <div class="h-1.5 bg-gray-200 rounded w-4/5"></div>
+                  <div class="h-1.5 bg-gray-200 rounded w-3/4"></div>
+                </div>
+                <!-- PDF Label Badge -->
+                <div
+                  class="absolute bottom-2.5 left-2.5 bg-[#315746] text-white text-[9px] font-bold px-2 py-0.5 rounded">
+                  PDF
+                </div>
+                <div class="absolute top-0 right-0 w-4 h-4 bg-gray-100 border-b border-l border-gray-200 rounded-bl">
+                </div>
+              </div>
+            </div>
+
+            <a href="#pdf-parsing"
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#204539] hover:text-[#112921] transition-colors group/link">
+              <span>Learn more</span>
+              <svg class="w-4 h-4 transition-transform group-hover/link:translate-x-1" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
           </div>
         </div>
 
-        <!-- Retrieved Passages Accordion -->
-        <div style="margin-top: 14px;">
-          <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Retrieved Evidence Passages:</h3>
-          <div id="evidence-accordion" class="accordion">
-            <div style="padding: 10px; font-size: 0.8rem; color: var(--text-muted);">No evidence retrieved yet.</div>
+        <!-- Card 2: Web Scraping & Crawling -->
+        <div
+          class="bg-[#f5f3ec] rounded-3xl p-8 border border-[#e8e6dc] transition-all duration-300 hover:shadow-soft hover:-translate-y-1 flex flex-col justify-between min-h-[360px] relative overflow-hidden group">
+          <div>
+            <!-- Icon Circle -->
+            <div class="w-12 h-12 rounded-full bg-[#d6e7e4] text-[#20676a] flex items-center justify-center mb-6">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                </path>
+              </svg>
+            </div>
+
+            <h3 class="font-semibold text-xl text-[#18342a] mb-2.5">
+              Web Scraping &amp; Crawling
+            </h3>
+            <p class="text-[14.5px] leading-relaxed text-[#5a6e64]">
+              Index content from any website and keep it up to date.
+            </p>
+          </div>
+
+          <div>
+            <!-- Minimalist Vector Illustration of Browser Window -->
+            <div class="my-5 flex justify-end pr-2">
+              <div
+                class="w-28 h-24 bg-white rounded-xl shadow-sm border border-gray-100 p-2 relative flex flex-col justify-between transform transition-transform group-hover:scale-105">
+                <div class="flex items-center gap-1 pb-1 border-b border-gray-100">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-300"></span>
+                  <div class="ml-1 flex-1 bg-gray-100 h-2 rounded"></div>
+                </div>
+                <div class="flex items-center justify-center py-2 text-[#2b727f]">
+                  <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9 13 13 0 0 1 3.5-9z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <a href="#web-crawling"
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#204539] hover:text-[#112921] transition-colors group/link">
+              <span>Learn more</span>
+              <svg class="w-4 h-4 transition-transform group-hover/link:translate-x-1" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
           </div>
         </div>
-      </section>
 
-      <!-- SECTION E: Evaluation Engine -->
-      <section class="card" id="section-evaluation">
-        <div class="section-label">Section E</div>
-        <div class="card-header">
-          <h2 class="card-title">Selected-Answer Evaluation Engine</h2>
-          <button id="btn-evaluate" class="btn-secondary" style="background-color: var(--accent-purple); color: white;">
-            📊 Evaluate This Answer
-          </button>
+        <!-- Card 3: YouTube Ingestion -->
+        <div
+          class="bg-[#f5f3ec] rounded-3xl p-8 border border-[#e8e6dc] transition-all duration-300 hover:shadow-soft hover:-translate-y-1 flex flex-col justify-between min-h-[360px] relative overflow-hidden group">
+          <div>
+            <!-- Icon Circle -->
+            <div class="w-12 h-12 rounded-full bg-[#dbe7df] text-[#2d5c47] flex items-center justify-center mb-6">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </div>
+
+            <h3 class="font-semibold text-xl text-[#18342a] mb-2.5">
+              YouTube Ingestion
+            </h3>
+            <p class="text-[14.5px] leading-relaxed text-[#5a6e64]">
+              Convert videos into searchable knowledge with transcripts and metadata.
+            </p>
+          </div>
+
+          <div>
+            <!-- Minimalist Vector Illustration of Video Card -->
+            <div class="my-5 flex justify-end pr-2">
+              <div
+                class="w-28 h-24 bg-white rounded-xl shadow-sm border border-gray-100 p-2.5 flex flex-col justify-between transform transition-transform group-hover:scale-105">
+                <div class="flex-1 flex items-center justify-center text-[#305948]">
+                  <div class="w-10 h-7 rounded-lg bg-gray-100 flex items-center justify-center">
+                    <svg class="w-4 h-4 fill-current text-[#325a49]" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="h-1 bg-gray-200 rounded w-full"></div>
+                  <div class="h-1 bg-gray-200 rounded w-2/3"></div>
+                </div>
+              </div>
+            </div>
+
+            <a href="#youtube-ingestion"
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#204539] hover:text-[#112921] transition-colors group/link">
+              <span>Learn more</span>
+              <svg class="w-4 h-4 transition-transform group-hover/link:translate-x-1" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
+          </div>
         </div>
 
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
-          Evaluates only the answer produced by the currently selected strategy. Fill optional references to measure reference-based correctness and context recall.
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: HOW IT WORKS (THE RAG PIPELINE) ==================== -->
+    <section id="how-it-works" class="py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto">
+      <div class="mb-14">
+        <p class="text-xs tracking-[0.22em] font-bold text-[#4c7062] uppercase mb-2">
+          HOW IT WORKS
         </p>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-[44px] text-[#18342a] leading-tight tracking-tight mb-2">
+          The RAG Pipeline
+        </h2>
+        <p class="text-[#556960] text-[15.5px]">
+          From your sources to real answers — in 4 simple steps.
+        </p>
+      </div>
 
-        <!-- Optional Reference Inputs -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-          <div>
-            <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Reference (Ground Truth) Answer [Optional]:</label>
-            <input type="text" id="ref-answer-input" placeholder="Expected true answer for correctness...">
+      <!-- 4 Pipeline Steps Flow -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+
+        <!-- Step 1: Ingest -->
+        <div class="relative group">
+          <div class="flex items-center gap-3.5 mb-4">
+            <div
+              class="w-8 h-8 rounded-full bg-[#244238] text-white text-sm font-semibold flex items-center justify-center shadow-sm">
+              1
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-[#e3ece6] text-[#274b3d] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
           </div>
-          <div>
-            <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 2px;">Reference Context [Optional]:</label>
-            <input type="text" id="ref-context-input" placeholder="Expected context text for recall...">
+
+          <h3 class="text-lg font-semibold text-[#18342a] mb-1.5">
+            Ingest
+          </h3>
+          <p class="text-[14px] leading-relaxed text-[#55685f]">
+            Add PDFs, crawl websites or fetch YouTube videos.
+          </p>
+
+          <!-- Arrow Connector -->
+          <div class="hidden lg:block absolute -right-4 top-4 text-[#8ea89a]">
+            <svg class="w-6 h-6 stroke-current" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </div>
 
-        <!-- Evaluation Results Cards -->
-        <div id="metrics-container" class="metrics-grid">
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">Faithfulness</span>
-              <span class="status-badge status-unavailable" id="status-faithfulness">Waiting</span>
+        <!-- Step 2: Process -->
+        <div class="relative group">
+          <div class="flex items-center gap-3.5 mb-4">
+            <div
+              class="w-8 h-8 rounded-full bg-[#244238] text-white text-sm font-semibold flex items-center justify-center shadow-sm">
+              2
             </div>
-            <div class="metric-score" id="score-faithfulness">-</div>
-            <div class="metric-desc" id="desc-faithfulness">Groundedness in context</div>
+            <div class="w-10 h-10 rounded-xl bg-[#dbe8e3] text-[#225041] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
           </div>
 
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">Answer Relevancy</span>
-              <span class="status-badge status-unavailable" id="status-relevancy">Waiting</span>
-            </div>
-            <div class="metric-score" id="score-relevancy">-</div>
-            <div class="metric-desc" id="desc-relevancy">Addresses question directly</div>
-          </div>
+          <h3 class="text-lg font-semibold text-[#18342a] mb-1.5">
+            Process
+          </h3>
+          <p class="text-[14px] leading-relaxed text-[#55685f]">
+            Extract, clean and split into chunks.
+          </p>
 
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">Context Precision</span>
-              <span class="status-badge status-unavailable" id="status-precision">Waiting</span>
-            </div>
-            <div class="metric-score" id="score-precision">-</div>
-            <div class="metric-desc" id="desc-precision">Relevance of retrieved chunks</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">Context Recall</span>
-              <span class="status-badge status-unavailable" id="status-recall">Unavailable</span>
-            </div>
-            <div class="metric-score" id="score-recall">-</div>
-            <div class="metric-desc" id="desc-recall">Requires reference context</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">Answer Correctness</span>
-              <span class="status-badge status-unavailable" id="status-correctness">Unavailable</span>
-            </div>
-            <div class="metric-score" id="score-correctness">-</div>
-            <div class="metric-desc" id="desc-correctness">Requires reference answer</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">Total Latency</span>
-              <span class="status-badge status-evaluated" id="status-latency">Active</span>
-            </div>
-            <div class="metric-score" id="score-latency">0 ms</div>
-            <div class="metric-desc" id="desc-latency">Retrieval + generation</div>
+          <!-- Arrow Connector -->
+          <div class="hidden lg:block absolute -right-4 top-4 text-[#8ea89a]">
+            <svg class="w-6 h-6 stroke-current" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
         </div>
 
-        <div id="eval-warnings" style="margin-top: 12px; font-size: 0.8rem; color: #fbbf24;"></div>
-      </section>
-    </div>
+        <!-- Step 3: Retrieve -->
+        <div class="relative group">
+          <div class="flex items-center gap-3.5 mb-4">
+            <div
+              class="w-8 h-8 rounded-full bg-[#244238] text-white text-sm font-semibold flex items-center justify-center shadow-sm">
+              3
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-[#e3ede7] text-[#274b3d] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+          </div>
+
+          <h3 class="text-lg font-semibold text-[#18342a] mb-1.5">
+            Retrieve
+          </h3>
+          <p class="text-[14px] leading-relaxed text-[#55685f]">
+            Find the most relevant information using semantic search.
+          </p>
+
+          <!-- Arrow Connector -->
+          <div class="hidden lg:block absolute -right-4 top-4 text-[#8ea89a]">
+            <svg class="w-6 h-6 stroke-current" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 4: Generate -->
+        <div class="relative group">
+          <div class="flex items-center gap-3.5 mb-4">
+            <div
+              class="w-8 h-8 rounded-full bg-[#244238] text-white text-sm font-semibold flex items-center justify-center shadow-sm">
+              4
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-[#d7e9ef] text-[#246175] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+              </svg>
+            </div>
+          </div>
+
+          <h3 class="text-lg font-semibold text-[#18342a] mb-1.5">
+            Generate
+          </h3>
+          <p class="text-[14px] leading-relaxed text-[#55685f]">
+            Get accurate answers with source citations.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: SEE IT IN ACTION (INTERACTIVE RAG CHAT STUDIO) ==================== -->
+    <section class="py-24 relative overflow-hidden">
+      <!-- Gentle pale sage ambient backdrop matching design flow -->
+      <div class="absolute inset-0 wavy-canvas-bg pointer-events-none -z-10"></div>
+
+      <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+
+          <!-- Left Column: Realistic 3-Pane App UI Mockup -->
+          <div class="lg:col-span-7">
+            <div class="bg-white rounded-3xl shadow-deep border border-[#dfe7e2] overflow-hidden">
+
+              <!-- Mockup Top Bar -->
+              <div class="bg-[#fcfdfc] px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div
+                    class="w-5 h-5 rounded-full bg-[#223f33] flex items-center justify-center text-white text-[9px] font-bold">
+                    K
+                  </div>
+                  <span class="text-xs font-semibold text-[#1a3328]">Knowledge Studio</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-gray-400">
+                  <button class="hover:text-gray-600 text-xs">✕</button>
+                </div>
+              </div>
+
+              <!-- 3-Pane Application Body -->
+              <div class="grid grid-cols-12 min-h-[360px] text-[11px]">
+
+                <!-- Pane 1: Left Navigation Sidebar (Col 3) -->
+                <div class="col-span-3 bg-[#f8faf9] p-3 border-r border-gray-100 flex flex-col justify-between">
+                  <div>
+                    <!-- New Chat Button -->
+                    <button
+                      class="w-full bg-[#284a3e] hover:bg-[#1d372e] text-white py-1.5 px-2.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-colors mb-3">
+                      <span>+</span> New Chat
+                    </button>
+
+                    <!-- Navigation List -->
+                    <div class="space-y-1 text-[#45584f]">
+                      <a href="#"
+                        class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-200/50 transition-colors">
+                        <svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <span>Saved Chats</span>
+                      </a>
+                      <div
+                        class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-200/50 transition-colors cursor-default">
+                        <svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <ellipse cx="12" cy="5" rx="9" ry="3" />
+                          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                        </svg>
+                        <span>Knowledge Base</span>
+                      </div>
+                      <a href="#"
+                        class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-gray-200/50 transition-colors">
+                        <svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <circle cx="12" cy="12" r="3" />
+                          <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                        <span>Settings</span>
+                      </a>
+                    </div>
+
+                    <!-- Sources Subsection -->
+                    <div class="mt-4 pt-3 border-t border-gray-200/70">
+                      <span
+                        class="text-[10px] font-semibold text-[#72857b] uppercase tracking-wider block mb-1.5">Sources</span>
+                      <div class="space-y-1 text-[#45584f]">
+                        <a href="#"
+                          class="flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-200/50 transition-colors">
+                          <svg class="w-3.5 h-3.5 text-red-500" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z" />
+                          </svg>
+                          <span>PDFs</span>
+                        </a>
+                        <a href="#"
+                          class="flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-200/50 transition-colors">
+                          <svg class="w-3.5 h-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M2 12h20" />
+                          </svg>
+                          <span>Web</span>
+                        </a>
+                        <a href="#"
+                          class="flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-200/50 transition-colors">
+                          <svg class="w-3.5 h-3.5 text-red-600 fill-current" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                          <span>YouTube</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pane 2: Middle Chat Stream (Col 5) -->
+                <div class="col-span-5 p-3 flex flex-col justify-between bg-white border-r border-gray-100">
+                  <div class="space-y-3">
+                    <!-- User Question -->
+                    <div class="flex justify-end items-start gap-1.5">
+                      <div
+                        class="bg-[#edf3f6] rounded-xl rounded-tr-none px-3 py-1.5 text-[10.5px] text-[#243c3d] font-medium max-w-[88%] leading-relaxed">
+                        Explain the benefits of machine learning?
+                      </div>
+                      <div
+                        class="w-5 h-5 rounded-full bg-slate-300 flex-shrink-0 flex items-center justify-center text-[9px] font-bold">
+                        U
+                      </div>
+                    </div>
+
+                    <!-- Assistant Response -->
+                    <div class="flex items-start gap-2">
+                      <div
+                        class="w-5 h-5 rounded-full bg-[#254639] flex-shrink-0 flex items-center justify-center text-white text-[9px] mt-0.5">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+                        </svg>
+                      </div>
+                      <div class="flex-1 text-[10px] text-[#2b3a33] leading-relaxed">
+                        <p class="font-medium mb-1">Machine learning offers several key benefits including:</p>
+                        <ul class="space-y-0.5 pl-3 list-disc text-[#4b5d54]">
+                          <li>Improved decision making</li>
+                          <li>Automation of repetitive tasks</li>
+                          <li>Ability to find patterns in large datasets</li>
+                          <li>Better predictions and forecasts</li>
+                        </ul>
+
+                        <!-- Sources pills -->
+                        <div class="mt-2.5 pt-1.5 border-t border-gray-100 flex items-center gap-1 flex-wrap">
+                          <span class="text-[9px] text-[#6e8076] font-semibold">Sources:</span>
+                          <span
+                            class="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[8.5px] font-medium border border-blue-100">PDF
+                            1</span>
+                          <span
+                            class="bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded text-[8.5px] font-medium border border-teal-100">Web
+                            2</span>
+                          <span
+                            class="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded text-[8.5px] font-medium border border-emerald-100">YouTube
+                            3</span>
+                          <span class="text-[8.5px] text-gray-400 ml-1">Edit</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Chat Input Bar -->
+                  <div class="mt-3 pt-2">
+                    <div class="flex items-center rounded-lg border border-gray-200 bg-[#fbfcfb] px-2.5 py-1.5">
+                      <input type="text" placeholder="Ask a question..."
+                        class="bg-transparent text-[11px] w-full focus:outline-none text-[#23352d]" readonly />
+                      <button
+                        class="w-5 h-5 rounded-full bg-[#244238] text-white flex items-center justify-center flex-shrink-0 hover:bg-[#183129] transition-colors">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd"
+                            d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                            clip-rule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pane 3: Right Sidebar (Retrieved Chunks) (Col 4) -->
+                <div class="col-span-4 bg-[#fbfdfc] p-3 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-100">
+                      <span class="text-[10.5px] font-bold text-[#1e382e]">Retrieved Chunks</span>
+                      <button class="text-gray-400 hover:text-gray-600 text-[10px]">✕</button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      <!-- Chunk 1 -->
+                      <div class="p-2 rounded-lg bg-white border border-gray-100 shadow-2xs">
+                        <span class="font-semibold text-[10px] text-[#1c3329] block truncate">1. Machine Learning
+                          Basics.pdf</span>
+                        <p class="text-[9px] text-[#63756c] line-clamp-2 mt-0.5 leading-snug">
+                          Supervised learning is a type of machine learning where the model...
+                        </p>
+                        <div class="mt-1.5 flex items-center justify-between gap-2">
+                          <div class="flex-1 bg-gray-100 h-1 rounded-full overflow-hidden">
+                            <div class="bg-[#2b6579] h-full w-[92%] rounded-full"></div>
+                          </div>
+                          <span class="text-[8.5px] font-bold text-[#2b6579]">92%</span>
+                        </div>
+                      </div>
+
+                      <!-- Chunk 2 -->
+                      <div class="p-2 rounded-lg bg-white border border-gray-100 shadow-2xs">
+                        <span class="font-semibold text-[10px] text-[#1c3329] block truncate">2. ML Fundamentals -
+                          Web</span>
+                        <p class="text-[9px] text-[#63756c] line-clamp-2 mt-0.5 leading-snug">
+                          Machine learning algorithms find patterns in data without...
+                        </p>
+                        <div class="mt-1.5 flex items-center justify-between gap-2">
+                          <div class="flex-1 bg-gray-100 h-1 rounded-full overflow-hidden">
+                            <div class="bg-[#2b6579] h-full w-[78%] rounded-full"></div>
+                          </div>
+                          <span class="text-[8.5px] font-bold text-[#2b6579]">78%</span>
+                        </div>
+                      </div>
+
+                      <!-- Chunk 3 -->
+                      <div class="p-2 rounded-lg bg-white border border-gray-100 shadow-2xs">
+                        <span class="font-semibold text-[10px] text-[#1c3329] block truncate">3. Data Science
+                          Guide.pdf</span>
+                        <p class="text-[9px] text-[#63756c] line-clamp-2 mt-0.5 leading-snug">
+                          The main difference is the presence or absence of labeled data...
+                        </p>
+                        <div class="mt-1.5 flex items-center justify-between gap-2">
+                          <div class="flex-1 bg-gray-100 h-1 rounded-full overflow-hidden">
+                            <div class="bg-[#2b6579] h-full w-[64%] rounded-full"></div>
+                          </div>
+                          <span class="text-[8.5px] font-bold text-[#2b6579]">64%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive RAG Chat Studio Text Content -->
+          <div class="lg:col-span-5">
+            <p class="text-xs tracking-[0.22em] font-bold text-[#4c7062] uppercase mb-2">
+              SEE IT IN ACTION
+            </p>
+            <h2 class="font-serif text-4xl lg:text-[46px] text-[#18342a] leading-tight tracking-tight mb-4">
+              Interactive RAG Chat Studio
+            </h2>
+            <p class="text-[#556960] text-[15.5px] leading-relaxed mb-7">
+              Ask questions, get cited answers and explore the sources behind every response — all in one place.
+            </p>
+
+            <!-- Feature List with Circular Checks -->
+            <div class="space-y-3.5 mb-8">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-5 h-5 rounded-full bg-[#244238] text-white flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <span class="text-[15px] font-medium text-[#2d4036]">Three-pane workspace (chat + sources +
+                  session)</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-5 h-5 rounded-full bg-[#244238] text-white flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <span class="text-[15px] font-medium text-[#2d4036]">Citations with source links</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-5 h-5 rounded-full bg-[#244238] text-white flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <span class="text-[15px] font-medium text-[#2d4036]">Cosine similarity scores</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-5 h-5 rounded-full bg-[#244238] text-white flex items-center justify-center flex-shrink-0">
+                  <svg class="w-3 h-3 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <span class="text-[15px] font-medium text-[#2d4036]">Save and manage your sessions</span>
+              </div>
+            </div>
+
+            <!-- Try It Now Button -->
+            <a href="chat.html"
+              class="bg-[#234238] hover:bg-[#173027] text-white text-[15px] font-medium px-7 py-3.5 rounded-full inline-flex items-center gap-2 shadow-soft hover:shadow-float transition-all duration-300 group">
+              <span>Try It Now</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: ABOUT THE PROJECT (BUILT BY COMSATS STUDENTS) ==================== -->
+    <section id="about" class="py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-[#e8ece7]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Left: Workspace Photo in Arch Mask with Decorative Watercolor Aura -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-start">
+          <div class="relative w-full max-w-[380px]">
+            <!-- Soft watercolor aura backdrop -->
+            <div
+              class="absolute -inset-3 rounded-[40px] bg-gradient-to-tr from-[#cce1d5]/40 via-[#d7eaed]/50 to-transparent blur-xl pointer-events-none">
+            </div>
+
+            <div
+              class="relative aspect-[4/3] rounded-t-[9999px] rounded-b-3xl overflow-hidden shadow-float border border-[#e2e8e3] bg-white">
+              <img src="assets/comsats-students.jpg" alt="COMSATS Student Workspace"
+                class="w-full h-full object-cover" />
+              <div
+                class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-white/80 shadow-2xs flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#3c6e57]"></span>
+                  <span class="text-[11px] font-bold text-[#1b342a]">COMSATS University Islamabad</span>
+                </div>
+                <span class="text-[10px] font-semibold text-[#546e62] uppercase tracking-wider">Student Capstone</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center & Right: About Us Narrative & Direct Link to New Page -->
+        <div class="lg:col-span-7">
+          <div
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#edf5f9] border border-[#d6e7f0] text-xs font-bold text-[#266275] uppercase tracking-wider mb-3">
+            <span>About Knowledge Studio</span>
+            <span class="w-1 h-1 rounded-full bg-[#266275]"></span>
+            <span>COMSATS University</span>
+          </div>
+
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-[44px] text-[#18342a] leading-tight tracking-tight mb-4">
+            Built by COMSATS Students.<br />
+            <span class="text-[#2b6579]">Grounded in Verifiable Truth.</span>
+          </h2>
+
+          <p class="text-[#556960] text-[15.5px] leading-relaxed mb-6 max-w-2xl">
+            Knowledge Studio was engineered by computer science and data engineering students at COMSATS University
+            Islamabad. Our goal is simple yet resolute: eliminate AI hallucinations by grounding every answer in
+            authenticated PDFs, web crawls, and YouTube video transcripts with direct citations.
+          </p>
+
+          <!-- 3 Design Pillars Preview Chips -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+            <div class="p-3 rounded-2xl bg-[#f5f3ec] border border-[#e8e6dc] flex items-center gap-2.5">
+              <div
+                class="w-7 h-7 rounded-lg bg-[#dbe7df] text-[#2d5c47] flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-[#18342a] leading-tight">Zero-Hallucination Grounding</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#f5f3ec] border border-[#e8e6dc] flex items-center gap-2.5">
+              <div
+                class="w-7 h-7 rounded-lg bg-[#d6e7e4] text-[#20676a] flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-[#18342a] leading-tight">Modular Data Ingestion</span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#f5f3ec] border border-[#e8e6dc] flex items-center gap-2.5">
+              <div
+                class="w-7 h-7 rounded-lg bg-[#dbe7df] text-[#2d5c47] flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                  <line x1="16" y1="8" x2="2" y2="22" />
+                  <line x1="17.5" y1="15" x2="9" y2="15" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-[#18342a] leading-tight">Cream &amp; Quiet Aesthetic</span>
+            </div>
+          </div>
+
+          <!-- Action Row leading to about.html -->
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="about.html"
+              class="bg-[#234238] hover:bg-[#173027] text-white text-[15px] font-medium px-7 py-3.5 rounded-full inline-flex items-center gap-2.5 shadow-soft hover:shadow-float transition-all duration-300 group">
+              <span>Visit Dedicated About Us Page</span>
+              <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
+
+            <a href="about.html#feature-grid"
+              class="inline-flex items-center gap-2 text-sm font-semibold text-[#204539] hover:text-[#112921] px-4 py-3 rounded-full hover:bg-white/60 transition-colors">
+              <span>Explore Design Pillars</span>
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clip-rule="evenodd" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
   </div>
 
-  <!-- Toast Notifications -->
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <!-- ==================== SECTION 6: FOOTER ==================== -->
+  <footer class="relative bg-[#18332a] text-white overflow-hidden pt-16 pb-12">
+    <!-- Curved Top Wave Divider -->
+    <div class="absolute -top-1 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none">
+      <svg class="relative block w-full h-8 sm:h-12" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,0 C300,55 900,55 1200,0 L1200,120 L0,120 Z" fill="#18332a"></path>
+      </svg>
+    </div>
 
-  <!-- Feedback / Error Reason Popup Modal -->
-  <div id="feedback-modal" class="modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="feedback-modal-title" class="modal-title">Notification</h3>
-        <button id="feedback-modal-close" class="modal-close-btn" aria-label="Close">&times;</button>
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 relative z-10">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-8 pb-10 border-b border-[#25463b]">
+
+        <!-- Logo Left -->
+        <a href="#" class="flex items-center gap-3">
+          <div class="w-10 h-10 flex items-center justify-center text-white">
+            <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+              <path
+                d="M18 4C14 4 11 6.5 9.5 9.5C7.5 10 5.5 12 5.5 14.8C5.5 16.5 6.3 18 7.5 19C6.8 20.2 6.5 21.6 6.5 23C6.5 26.2 9.2 29 12.5 29C13.3 29 14.1 28.8 14.8 28.4C15.8 30 17.5 31 19.5 31C22.2 31 24.5 29.2 25.1 26.8C25.7 27 26.3 27.1 27 27.1C30 27.1 32.5 24.7 32.5 21.7C32.5 20.3 32 19 31.1 18.1C31.9 17 32.5 15.5 32.5 13.8C32.5 10.7 30 8.3 27 8.3C26.4 8.3 25.8 8.4 25.2 8.6C23.8 5.8 21.2 4 18 4Z"
+                stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M18 6V29" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M14 11.5C15.5 13 16.8 14.8 18 16" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M22 11.5C20.5 13 19.2 14.8 18 16" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M11 17.5C13 18.8 16 19.8 18 21.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M25 17.5C23 18.8 20 19.8 18 21.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-serif text-xl font-semibold text-white tracking-tight leading-tight">Knowledge
+              Studio</span>
+            <span class="text-[8.5px] tracking-[0.3em] font-semibold text-[#8ca89a] uppercase mt-1">RAG · SEARCH ·
+              AI</span>
+          </div>
+        </a>
+
+        <!-- Center Nav Links -->
+        <nav class="flex flex-wrap items-center justify-center gap-7 text-[14.5px] font-medium text-[#b3cec2]">
+          <a href="#home" class="hover:text-white transition-colors">Home</a>
+          <a href="#features" class="hover:text-white transition-colors">Features</a>
+          <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+          <a href="about.html" class="hover:text-white transition-colors">About Us</a>
+          <a href="feedback.html" class="hover:text-white transition-colors">Feedback</a>
+        </nav>
+
+        <!-- Right Social Icons -->
+        <div class="flex items-center gap-5 text-[#b3cec2]">
+          <!-- GitHub -->
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+            class="hover:text-white transition-transform hover:scale-110">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+            </svg>
+          </a>
+          <!-- LinkedIn -->
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"
+            class="hover:text-white transition-transform hover:scale-110">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+            </svg>
+          </a>
+          <!-- YouTube -->
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer"
+            class="hover:text-white transition-transform hover:scale-110">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M21.582 6.186a2.506 2.506 0 0 0-1.768-1.782C18.254 4 12 4 12 4s-6.254 0-7.814.404a2.506 2.506 0 0 0-1.768 1.782A26.07 26.07 0 0 0 2 12a26.07 26.07 0 0 0 .418 5.814 2.506 2.506 0 0 0 1.768 1.782C5.746 20 12 20 12 20s6.254 0 7.814-.404a2.506 2.506 0 0 0 1.768-1.782A26.07 26.07 0 0 0 22 12a26.07 26.07 0 0 0-.418-5.814zM9.75 15.02V8.98L15.5 12l-5.75 3.02z" />
+            </svg>
+          </a>
+          <!-- X / Twitter -->
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer"
+            class="hover:text-white transition-transform hover:scale-110">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+          </a>
+        </div>
       </div>
-      <div id="feedback-modal-body" class="modal-body"></div>
-      <div class="modal-footer">
-        <button id="feedback-modal-ok">OK</button>
+
+      <!-- Copyright Bottom Bar -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7d998c] gap-4">
+        <div>
+          © 2025 Knowledge Studio. All rights reserved.
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+        </div>
       </div>
     </div>
-  </div>
+  </footer>
 
-  <script src="/static/app.js"></script>
+  
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
 </body>
+
 </html>

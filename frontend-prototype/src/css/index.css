@@ -1,0 +1,22 @@
+/* Soft curved organic background behind Interactive Studio */
+.wavy-canvas-bg {
+  background: radial-gradient(ellipse 90% 60% at 30% 50%, #edf4ef 0%, #f7f9f7 60%, rgba(250, 248, 242, 0) 100%);
+}
+
+/* Subtle floating animation */
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float {
+  animation: subtleFloat 5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: subtleFloat 5s ease-in-out 2.5s infinite;
+}

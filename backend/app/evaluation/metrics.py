@@ -12,12 +12,14 @@ class MetricEvaluationResult:
         metric_value: Optional[float],
         metric_status: str,  # 'evaluated', 'unavailable', 'failed'
         metric_details: str,
+        model_used: Optional[str] = None,
     ):
         self.metric_name = metric_name
         self.category = category
         self.metric_value = metric_value
         self.metric_status = metric_status
         self.metric_details = metric_details
+        self.model_used = model_used
 
 def _strip_json_fences(raw: str) -> str:
     cleaned = (raw or "").strip()
@@ -56,6 +58,7 @@ class MetricEvaluator:
                 metric_value=round(score, 3),
                 metric_status="evaluated",
                 metric_details=reason,
+                model_used=resp.model,
             )
         except Exception as e:
             return MetricEvaluationResult(
@@ -83,6 +86,7 @@ class MetricEvaluator:
                 metric_value=round(score, 3),
                 metric_status="evaluated",
                 metric_details=reason,
+                model_used=resp.model,
             )
         except Exception as e:
             return MetricEvaluationResult(

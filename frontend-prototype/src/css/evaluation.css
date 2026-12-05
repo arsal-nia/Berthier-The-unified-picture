@@ -1,0 +1,12 @@
+/* ==========================================================================
+   Knowledge Studio — Evaluation & Citations Page Styles
+   ========================================================================== */
+
+.metric-bar-fill {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.citation-card-active {
+  border-color: #2b6579 !important;
+  box-shadow: 0 8px 24px -4px rgba(43, 101, 121, 0.14);
+}

@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Knowledge Studio — Shared Theme Styles
+   ========================================================================== */
+
+body {
+  background-color: #faf8f2;
+  color: #273931;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+::selection {
+  background: #cce1d5;
+  color: #162d23;
+}
+
+/* Custom Subtle Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f3ec;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c2ccbf;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #62776c;
+}
+
+/* Status Badge Pulse */
+@keyframes subtlePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.15);
+  }
+}
+
+.animate-status-pulse {
+  animation: subtlePulse 2.2s infinite ease-in-out;
+}
+
+/* Watercolor Splash Graphics */
+.watercolor-splash-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.watercolor-splash-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1.1);
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.4s ease, filter 0.4s ease;
+  filter: drop-shadow(0 6px 14px rgba(43, 101, 121, 0.18));
+}
+
+.feature-card:hover .watercolor-splash-svg {
+  transform: translate(-50%, -50%) scale(1.22) rotate(3deg);
+  filter: drop-shadow(0 10px 20px rgba(43, 101, 121, 0.28));
+}

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Base — Management &amp; Multi-Modal Vector Storage</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/knowledge-base.css" />
+</head>
+<body class="font-sans antialiased bg-[#faf8f2] text-[#18342a] min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+  <header class="w-full pt-7 pb-4 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto flex items-center justify-between relative z-50">
+    <a href="index.html" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 flex items-center justify-center text-[#1c382e] transition-transform duration-300 group-hover:scale-105">
+        <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 4C14 4 11 6.5 9.5 9.5C7.5 10 5.5 12 5.5 14.8C5.5 16.5 6.3 18 7.5 19C6.8 20.2 6.5 21.6 6.5 23C6.5 26.2 9.2 29 12.5 29C13.3 29 14.1 28.8 14.8 28.4C15.8 30 17.5 31 19.5 31C22.2 31 24.5 29.2 25.1 26.8C25.7 27 26.3 27.1 27 27.1C30 27.1 32.5 24.7 32.5 21.7C32.5 20.3 32 19 31.1 18.1C31.9 17 32.5 15.5 32.5 13.8C32.5 10.7 30 8.3 27 8.3C26.4 8.3 25.8 8.4 25.2 8.6C23.8 5.8 21.2 4 18 4Z" stroke="#1d382e" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M18 6V29" stroke="#1d382e" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M14 11.5C15.5 13 16.8 14.8 18 16" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M22 11.5C20.5 13 19.2 14.8 18 16" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M11 17.5C13 18.8 16 19.8 18 21.5" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M25 17.5C23 18.8 20 19.8 18 21.5" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M13.5 24.5C15.2 25.2 17 25.8 18 27.2" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M22.5 24.5C20.8 25.2 19 25.8 18 27.2" stroke="#1d382e" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-serif text-[22px] font-semibold text-[#18342a] tracking-tight leading-none">Knowledge Studio</span>
+        <span class="text-[8.5px] tracking-[0.3em] font-semibold text-[#546e62] uppercase mt-1">RAG · SEARCH · AI</span>
+      </div>
+    </a>
+
+    <nav id="mainNav" class="hidden md:flex items-center gap-6 lg:gap-8 text-[14.5px] font-medium text-[#4f645a]">
+      <a href="index.html" class="hover:text-[#18342a] transition-colors relative pb-1">Home</a>
+      <a href="knowledge-base.html" class="text-[#19352b] font-semibold relative pb-1 transition-colors">
+        Knowledge Base
+        <span class="nav-indicator absolute bottom-0 left-0 w-full h-[2px] bg-[#19352b] rounded-full"></span>
+      </a>
+      <a href="chat.html" class="hover:text-[#18342a] transition-colors relative pb-1">Chat</a>
+      <a href="evaluation.html" class="hover:text-[#18342a] transition-colors relative pb-1">Evaluation</a>
+      <a href="about.html" class="hover:text-[#18342a] transition-colors relative pb-1">About Us</a>
+      <a href="feedback.html" class="hover:text-[#18342a] transition-colors relative pb-1">Feedback</a>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <a href="chat.html" class="bg-[#244238] hover:bg-[#183229] text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-200">
+        Open Chat Studio
+      </a>
+    </div>
+  </header>
+
+  <div id="mobileNav" class="flex md:hidden items-center justify-around text-xs font-semibold text-[#4f645a] py-2.5 border-y border-[#e8ece7] bg-[#f5f3ec]/90 backdrop-blur-xs px-4 sticky top-0 z-40">
+    <a href="index.html" class="hover:text-[#18342a]">Home</a>
+    <a href="knowledge-base.html" class="text-[#19352b] font-bold">Knowledge Base</a>
+    <a href="chat.html" class="hover:text-[#18342a]">Chat</a>
+    <a href="evaluation.html" class="hover:text-[#18342a]">Evaluation</a>
+    <a href="about.html" class="hover:text-[#18342a]">About</a>
+    <a href="feedback.html" class="hover:text-[#18342a]">Feedback</a>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-10">
+
+    <!-- PAGE HEADER & KB SELECTOR -->
+    <section class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#e8e6dc]">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f3ec] border border-[#e8e6dc] font-mono text-[10.5px] uppercase tracking-widest text-[#4f645a] mb-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#4f645a]"></span>
+            Multi-Modal Vector, Graph &amp; Lexical Storage
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] text-[#18342a] tracking-tight leading-tight">
+            Knowledge Base Management
+          </h1>
+          <p class="text-[#4f645a] text-[15px] max-w-2xl mt-1.5">
+            Ingest, parse, and monitor multi-modal documentation chunks synchronized across Vector, Graph, and GrepRAG indexes.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-shrink-0">
+          <button id="btnReindexKb" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e8e6dc] bg-[#faf8f2] hover:bg-[#f5f3ec] text-xs font-semibold text-[#244238] shadow-soft transition-colors">
+            <svg id="syncIcon" class="w-3.5 h-3.5 text-[#4f645a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
+            </svg>
+            <span>Run Ingestion / Re-Index</span>
+          </button>
+
+          <button id="btnExportSources" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#e8e6dc] bg-[#faf8f2] hover:bg-[#f5f3ec] text-xs font-semibold text-[#244238] shadow-soft transition-colors">
+            <svg class="w-3.5 h-3.5 text-[#4f645a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            <span>Export JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Knowledge Base Selector Bar -->
+      <div class="bg-[#f5f3ec] rounded-2xl p-4 sm:p-5 border border-[#e8e6dc] shadow-soft space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-3">
+            <label for="kbSelector" class="font-mono text-xs uppercase tracking-wider text-[#4f645a] font-semibold whitespace-nowrap">
+              Active Knowledge Base:
+            </label>
+            <select id="kbSelector" class="flex-1 max-w-md px-3.5 py-2.5 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] focus:border-[#244238] text-sm font-semibold text-[#18342a] outline-none"></select>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="btnShowNewKb" type="button" class="px-4 py-2 rounded-xl bg-[#244238] hover:bg-[#183229] text-white text-xs font-semibold transition-colors">
+              + New Knowledge Base
+            </button>
+            <button id="btnDeleteKb" type="button" class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition-colors">
+              Delete KB
+            </button>
+          </div>
+        </div>
+
+        <div id="newKbForm" class="hidden pt-4 border-t border-[#e8e6dc] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-4">
+            <label for="newKbName" class="block text-[11px] font-bold uppercase tracking-wider text-[#244238] mb-1">KB Name</label>
+            <input type="text" id="newKbName" placeholder="e.g. Research Papers" class="w-full px-3.5 py-2 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-sm text-[#18342a] outline-none" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="newKbDesc" class="block text-[11px] font-bold uppercase tracking-wider text-[#244238] mb-1">Description (Optional)</label>
+            <input type="text" id="newKbDesc" placeholder="Short description of documents..." class="w-full px-3.5 py-2 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] text-sm text-[#18342a] outline-none" />
+          </div>
+          <div class="sm:col-span-3 flex gap-2">
+            <button id="btnCreateKb" type="button" class="flex-1 px-4 py-2 rounded-xl bg-[#244238] hover:bg-[#183229] text-white text-xs font-semibold">Create</button>
+            <button id="btnCancelNewKb" type="button" class="px-3 py-2 rounded-xl border border-[#e8e6dc] bg-[#faf8f2] text-xs font-semibold text-[#4f645a]">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Stat KPI Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-[#faf8f2] rounded-2xl p-6 border border-[#e8e6dc] shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#4f645a] font-medium">Total Indexed Sources</span>
+            <div class="w-9 h-9 rounded-xl bg-[#f5f3ec] text-[#244238] flex items-center justify-center border border-[#e8e6dc]">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2.5">
+            <span id="statSourcesCount" class="font-serif text-3xl sm:text-4xl text-[#18342a] font-normal tracking-tight">0</span>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Live</span>
+          </div>
+          <p id="statBreakdown" class="font-mono text-[11px] text-[#4f645a] mt-2.5">0 Docs · 0 Web · 0 YouTube</p>
+        </div>
+
+        <div class="bg-[#faf8f2] rounded-2xl p-6 border border-[#e8e6dc] shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#4f645a] font-medium">Total Indexed Chunks</span>
+            <div class="w-9 h-9 rounded-xl bg-[#f5f3ec] text-[#244238] flex items-center justify-center border border-[#e8e6dc]">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M3 12h6M15 12h6M12 3v6M12 15v6"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2.5">
+            <span id="statChunksCount" class="font-serif text-3xl sm:text-4xl text-[#18342a] font-normal tracking-tight">0</span>
+            <span class="font-mono text-xs text-[#4f645a]">segments</span>
+          </div>
+          <p class="font-mono text-[11px] text-[#4f645a] mt-2.5">Vector · Knowledge Graph · Lexical Grep</p>
+        </div>
+
+        <div class="bg-[#faf8f2] rounded-2xl p-6 border border-[#e8e6dc] shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs uppercase tracking-wider text-[#4f645a] font-medium">Multi-Strategy Engine</span>
+            <div class="w-9 h-9 rounded-xl bg-[#f5f3ec] text-[#244238] flex items-center justify-center border border-[#e8e6dc]">
+              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-serif text-3xl sm:text-4xl text-[#18342a] font-normal tracking-tight">Active</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e5efe9] text-[#18342a] border border-[#cce1d5] font-mono text-[10.5px]">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-status-pulse"></span>
+              FastAPI RAG
+            </span>
+          </div>
+          <p class="font-mono text-[11px] text-[#4f645a] mt-2.5">Ready for Chat &amp; Evaluation</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MULTI-TAB DATA INGESTION HUB ==================== -->
+    <section id="ingestion-hub" class="bg-[#f5f3ec] rounded-3xl border border-[#e8e6dc] p-6 sm:p-9 shadow-soft space-y-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl text-[#18342a]">Data Ingestion Hub</h2>
+          <p class="text-xs text-[#4f645a] mt-1">Add documents, web pages, or YouTube transcripts to the active Knowledge Base.</p>
+        </div>
+
+        <div class="inline-flex p-1 rounded-2xl bg-[#faf8f2] border border-[#e8e6dc] gap-1">
+          <button id="tabBtnPdf" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#18342a] text-[#faf8f2] shadow-2xs transition-all">
+            PDF &amp; Documents
+          </button>
+          <button id="tabBtnWeb" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#4f645a] hover:text-[#18342a] transition-all">
+            Website URL
+          </button>
+          <button id="tabBtnYt" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#4f645a] hover:text-[#18342a] transition-all">
+            YouTube Video
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB A: FILE UPLOAD -->
+      <div id="tabContentPdf" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 bg-[#faf8f2] rounded-2xl border-2 border-dashed border-[#c2ccbf] p-8 text-center space-y-4">
+          <p class="font-serif text-xl text-[#18342a]">Upload PDF, DOCX, TXT, or PPTX Files</p>
+          <p class="text-xs text-[#4f645a]">Select one or more files to upload and automatically index into Vector, Graph, and Lexical stores.</p>
+          <input type="file" id="pdfFileInput" multiple accept=".pdf,.docx,.txt,.pptx,.md" class="block mx-auto text-xs text-[#4f645a] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#e5efe9] file:text-[#18342a] hover:file:bg-[#cce1d5]" />
+          <div>
+            <button id="btnUploadFile" type="button" class="bg-[#244238] hover:bg-[#183229] text-[#faf8f2] text-xs font-semibold px-6 py-3 rounded-xl shadow-soft transition-all">
+              Upload &amp; Index Files
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-4 bg-[#faf8f2] p-5 rounded-2xl border border-[#e8e6dc] space-y-2.5">
+          <span class="font-mono text-[10px] uppercase font-bold text-[#4f645a] block">Supported Formats</span>
+          <h4 class="font-serif text-lg text-[#18342a]">Multi-Format Parsing</h4>
+          <p class="text-xs text-[#4f645a] leading-relaxed">
+            Extracts clean text with page/slide metadata, builds dense vector embeddings, extracts knowledge graph entities, and indexes lexical passages.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB B: WEBSITE URL -->
+      <div id="tabContentWeb" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 space-y-4">
+          <label for="webUrlInput" class="block text-xs font-bold uppercase tracking-wider text-[#244238]">Target Website URL</label>
+          <input type="url" id="webUrlInput" placeholder="https://fastapi.tiangolo.com/tutorial/" class="w-full px-4 py-3 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] focus:border-[#244238] text-sm text-[#18342a] font-mono outline-none" />
+        </div>
+        <div class="lg:col-span-4 bg-[#faf8f2] p-5 rounded-2xl border border-[#e8e6dc] space-y-3">
+          <span class="font-mono text-[10px] uppercase font-bold text-[#4f645a] block">Web Extractor</span>
+          <h4 class="font-serif text-lg text-[#18342a]">Crawl &amp; Cleanse</h4>
+          <p class="text-xs text-[#4f645a]">Fetches page content with SSRF protection and indexes clean semantic chunks.</p>
+          <button id="btnAddWebUrl" type="button" class="w-full bg-[#244238] hover:bg-[#183229] text-[#faf8f2] text-xs font-semibold py-3 px-4 rounded-xl shadow-soft transition-all">
+            Crawl &amp; Index Site
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB C: YOUTUBE VIDEO -->
+      <div id="tabContentYt" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 space-y-4">
+          <label for="ytUrlInput" class="block text-xs font-bold uppercase tracking-wider text-[#244238]">YouTube Video URL</label>
+          <input type="url" id="ytUrlInput" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-4 py-3 bg-[#faf8f2] rounded-xl border border-[#e8e6dc] focus:border-[#244238] text-sm text-[#18342a] font-mono outline-none" />
+        </div>
+        <div class="lg:col-span-4 bg-[#faf8f2] p-5 rounded-2xl border border-[#e8e6dc] space-y-3">
+          <span class="font-mono text-[10px] uppercase font-bold text-[#4f645a] block">Transcript Extractor</span>
+          <h4 class="font-serif text-lg text-[#18342a]">Timestamped Indexing</h4>
+          <p class="text-xs text-[#4f645a]">Extracts YouTube transcripts with timestamp provenance for cited answers.</p>
+          <button id="btnAddYtUrl" type="button" class="w-full bg-[#244238] hover:bg-[#183229] text-[#faf8f2] text-xs font-semibold py-3 px-4 rounded-xl shadow-soft transition-all">
+            Extract &amp; Index Video
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SOURCES TABLE ==================== -->
+    <section class="bg-[#faf8f2] rounded-3xl border border-[#e8e6dc] p-6 sm:p-8 shadow-soft space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl text-[#18342a]">Indexed Sources</h2>
+          <p class="text-xs text-[#4f645a]">Showing <span id="displayedRowCount" class="font-semibold text-[#18342a]">0</span> source(s)</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="filterAll" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#18342a] text-[#faf8f2] shadow-2xs transition-all">
+            All (<span id="countAll">0</span>)
+          </button>
+          <button id="filterPdf" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f3ec] text-[#4f645a] border border-[#e8e6dc] transition-all">
+            Docs (<span id="countPdf">0</span>)
+          </button>
+          <button id="filterWeb" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f3ec] text-[#4f645a] border border-[#e8e6dc] transition-all">
+            Web (<span id="countWeb">0</span>)
+          </button>
+          <button id="filterVideo" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f5f3ec] text-[#4f645a] border border-[#e8e6dc] transition-all">
+            Video (<span id="countVideo">0</span>)
+          </button>
+          <input type="text" id="tableSearchInput" placeholder="Filter by name..." class="px-3.5 py-1.5 rounded-full bg-[#f5f3ec] border border-[#e8e6dc] text-xs text-[#18342a] outline-none" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#f5f3ec] border-b border-[#e8e6dc] text-[10.5px] font-mono uppercase text-[#4f645a]">
+              <th class="py-3 px-4">Source Name</th>
+              <th class="py-3 px-4">Type</th>
+              <th class="py-3 px-4">Chunks</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4">Added</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sourcesTableBody" class="divide-y divide-[#e8e6dc] text-sm"></tbody>
+        </table>
+      </div>
+
+      <div id="tableEmptyState" class="hidden py-10 text-center space-y-2">
+        <p class="font-serif text-lg text-[#18342a]">No matching sources found</p>
+        <p class="text-xs text-[#4f645a]">Upload a document, add a URL, or reset your filters.</p>
+        <button id="btnResetFilters" type="button" class="text-xs font-semibold text-[#2b6579] hover:underline">Reset Filters</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INSPECT MODAL -->
+  <div id="inspectModal" class="hidden fixed inset-0 z-50 bg-[#13241d]/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#faf8f2] border border-[#e8e6dc] rounded-3xl max-w-xl w-full p-6 shadow-deep space-y-4">
+      <div class="flex items-start justify-between gap-4 border-b border-[#e8e6dc] pb-3">
+        <div>
+          <span id="inspectModalBadge" class="font-mono text-[10px] uppercase tracking-wider text-[#2b6579] font-semibold">SOURCE</span>
+          <h3 id="inspectModalTitle" class="font-serif text-2xl text-[#18342a] mt-1">Source Details</h3>
+        </div>
+        <button id="btnCloseInspectModal" type="button" class="text-xs font-semibold text-[#4f645a] hover:text-[#18342a]">Close ✕</button>
+      </div>
+      <pre id="inspectModalChunkText" class="bg-[#f5f3ec] border border-[#e8e6dc] rounded-2xl p-4 text-xs font-mono text-[#18342a] whitespace-pre-wrap max-h-72 overflow-y-auto"></pre>
+      <div class="flex justify-end">
+        <button id="btnCloseInspectModalFooter" type="button" class="px-5 py-2 rounded-full bg-[#244238] text-white text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#18342a] text-white pt-10 pb-8 mt-12 border-t border-[#23483b]">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7d998c] gap-4">
+      <div>© 2026 Knowledge Studio — Multi-Strategy RAG Platform</div>
+      <div class="flex items-center gap-6">
+        <a href="chat.html" class="hover:text-white transition-colors">Chat Studio</a>
+        <a href="evaluation.html" class="hover:text-white transition-colors">Evaluation</a>
+        <a href="about.html" class="hover:text-white transition-colors">About</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/knowledge-base.js"></script>
+</body>
+</html>

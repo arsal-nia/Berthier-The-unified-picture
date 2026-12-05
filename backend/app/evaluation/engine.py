@@ -1,9 +1,9 @@
 import json
 from typing import Any, Optional, List
 from sqlalchemy.orm import Session
-from app.core.config import settings
 from app.database.models import EvaluationModel, EvaluationMetricModel, MessageModel
 from app.evaluation.metrics import metric_evaluator, MetricEvaluationResult
+from app.generation.llm_client import llm_client
 from app.schemas.evaluation import EvaluationResponse, MetricResult
 
 def _parse_json(raw: Optional[str], default: Any) -> Any:
@@ -118,13 +118,16 @@ class EvaluationEngine:
             metric_details=f"Estimated cost ${cost_usd:.6f} USD.",
         ))
 
+        # Resolve the model actually used during LLM-based evaluation
+        actual_eval_model = next((m.model_used for m in metrics if m.model_used), llm_client.model)
+
         # Persist Evaluation in Database
         eval_record = EvaluationModel(
             answer_id=answer_id,
             query_id=msg.id,
             knowledge_base_id=msg.knowledge_base_id,
             strategy=msg.strategy or "vector",
-            evaluation_model=settings.EVALUATION_MODEL,
+            evaluation_model=actual_eval_model,
             evaluation_version="1.0.0",
             warnings_json=json.dumps(warnings),
         )
