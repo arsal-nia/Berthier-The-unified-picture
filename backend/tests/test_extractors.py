@@ -8,7 +8,7 @@ from youtube_transcript_api._errors import NoTranscriptFound, TranscriptsDisable
 from app.database.session import init_db
 from app.ingestion.website_extractor import WebsiteExtractor
 from app.ingestion.youtube_extractor import YouTubeExtractor
-from backend.main import app
+from main import app
 
 
 W3SCHOOLS_SAMPLE_HTML = """

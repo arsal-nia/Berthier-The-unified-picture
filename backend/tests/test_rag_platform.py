@@ -7,7 +7,7 @@ from app.retrieval.vector.strategy import VectorRAGStrategy
 from app.retrieval.graph.strategy import GraphRAGStrategy
 from app.retrieval.grep.strategy import GrepRAGStrategy
 from app.retrieval.hybrid.strategy import HybridRAGStrategy
-from backend.main import app
+from main import app
 
 @pytest.fixture(scope="module")
 def client():

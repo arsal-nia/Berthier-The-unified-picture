@@ -6,7 +6,12 @@ from app.generation.prompts import CLAIM_EXTRACTION_SYSTEM_PROMPT
 
 class ClaimExtractor:
     def extract_claims(self, answer_text: str, branch_name: str) -> List[str]:
-        if not answer_text or "No relevant context" in answer_text or "No entity relationships" in answer_text:
+        if (
+            not answer_text
+            or "No relevant context" in answer_text
+            or "No entity relationships" in answer_text
+            or "No exact lexical matches" in answer_text
+        ):
             return []
 
         prompt = f"Extract distinct factual claims from this {branch_name} answer:\n\n{answer_text}"

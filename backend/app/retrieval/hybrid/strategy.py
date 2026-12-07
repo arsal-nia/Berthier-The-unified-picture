@@ -18,9 +18,6 @@ class HybridRAGStrategy(BaseRAGStrategy):
 
     def __init__(self, db: Session):
         self.db = db
-        self.vector_strategy = VectorRAGStrategy(db)
-        self.graph_strategy = GraphRAGStrategy(db)
-        self.grep_strategy = GrepRAGStrategy(db)
 
     def _execute_branch(self, strategy_cls, name: str, question: str, kb_id: str, config: Dict[str, Any]) -> Dict[str, Any]:
         t0 = time.time()
@@ -134,7 +131,8 @@ class HybridRAGStrategy(BaseRAGStrategy):
         for i, g in enumerate(grouped_claims, 1):
             branches_str = ", ".join(g.branches)
             cites_str = ", ".join(g.citations) if g.citations else "Knowledge Base"
-            claims_text.append(f"Claim {i} (from: {branches_str} | citations: {cites_str}):\n{g.canonical_text}")
+            disagreements_str = f" | disagreements: {'; '.join(g.disagreements)}" if g.disagreements else ""
+            claims_text.append(f"Claim {i} (from: {branches_str} | citations: {cites_str}{disagreements_str}):\n{g.canonical_text}")
 
         passages_text = []
         for i, chk in enumerate(combined_chunks[:8], 1):
@@ -163,7 +161,7 @@ class HybridRAGStrategy(BaseRAGStrategy):
         unique_citations = []
         seen_cites = set()
         for c in combined_citations:
-            ck = (c["source_id"], c.get("page_number"))
+            ck = (c["source_id"], c.get("page_number"), c.get("timestamp"))
             if ck not in seen_cites:
                 seen_cites.add(ck)
                 unique_citations.append(c)
