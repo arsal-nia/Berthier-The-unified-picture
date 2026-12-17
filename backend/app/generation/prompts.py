@@ -36,15 +36,3 @@ ENTITY_EXTRACTION_SYSTEM_PROMPT = """You are a knowledge graph extractor.
 Given a text passage, extract key entities and relationships between them.
 Return a JSON array of objects with keys: "source_entity", "relationship", "target_entity".
 Focus on meaningful factual connections."""
-
-EVALUATION_FAITHFULNESS_PROMPT = """You are an objective evaluation judge.
-Given a Question, Retrieved Context, and Generated Answer, determine whether every claim in the answer is faithfully supported by the retrieved context.
-Return a JSON object with:
-"faithfulness_score": a float between 0.0 and 1.0 (1.0 = fully grounded, 0.0 = completely hallucinated),
-"reason": a concise explanation of any unsupported claims."""
-
-EVALUATION_RELEVANCY_PROMPT = """You are an objective evaluation judge.
-Given a Question and a Generated Answer, determine whether the answer directly addresses the question.
-Return a JSON object with:
-"relevancy_score": a float between 0.0 and 1.0 (1.0 = fully addresses question, 0.0 = completely irrelevant),
-"reason": a concise explanation."""

@@ -249,17 +249,10 @@
         '</div>'
       );
     } else {
-      var answerId = msg.answer_id || '';
-      if (answerId) AppUI.setLastAnswerId(answerId);
-
       var timingText = '';
       if (msg.timings && typeof msg.timings.total_ms === 'number') {
         timingText = Math.round(msg.timings.total_ms) + ' ms';
       }
-
-      var evalLink = answerId
-        ? '<a href="evaluation.html?answer_id=' + encodeURIComponent(answerId) + '" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2b6579] hover:underline">Evaluate &amp; Inspect Citations →</a>'
-        : '';
 
       $container.append(
         '<div class="chat-message-enter flex justify-start">' +
@@ -269,7 +262,6 @@
                 strategyBadge(msg.strategy) +
                 (timingText ? '<span class="text-[11px] font-mono text-[#62776c]">' + timingText + '</span>' : '') +
               '</div>' +
-              evalLink +
             '</div>' +
             '<div class="ai-markdown">' + formatAnswerMarkdown(msg.content || msg.answer || '') + '</div>' +
             renderSourcesAndContextHtml(msg.citations, msg.retrieved_evidence) +

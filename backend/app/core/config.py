@@ -61,9 +61,6 @@ class Settings:
     EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "gemini-embedding-001")
     EMBEDDING_DIMENSION: int = int(os.getenv("EMBEDDING_DIMENSION", "768"))
 
-    # Evaluation
-    EVALUATION_MODEL: str = os.getenv("EVALUATION_MODEL", "gpt-4o-mini")
-
     # Hybrid RAG
     HYBRID_FUSION_MODE: str = os.getenv("HYBRID_FUSION_MODE", "partial")  # 'partial' or 'strict'
     DEFAULT_TOP_K: int = int(os.getenv("DEFAULT_TOP_K", "5"))

@@ -1,7 +1,6 @@
 from .knowledge_base import KnowledgeBaseCreate, KnowledgeBaseUpdate, KnowledgeBaseResponse
 from .source import SourceResponse, SourceUrlCreate, SourceYoutubeCreate
 from .chat import ChatQueryRequest, ChatQueryResponse, ConversationCreate, ConversationResponse, MessageResponse, EvidenceItem, CitationItem
-from .evaluation import EvaluationRequest, EvaluationResponse, MetricResult
 from .job import IngestionJobResponse
 
 __all__ = [
@@ -18,8 +17,5 @@ __all__ = [
     "MessageResponse",
     "EvidenceItem",
     "CitationItem",
-    "EvaluationRequest",
-    "EvaluationResponse",
-    "MetricResult",
     "IngestionJobResponse",
 ]

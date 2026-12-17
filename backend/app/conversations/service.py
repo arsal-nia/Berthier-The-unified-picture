@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any, List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from app.database.models import ConversationModel, MessageModel, EvaluationModel, generate_id
+from app.database.models import ConversationModel, MessageModel, generate_id
 from app.schemas.chat import (
     ConversationResponse,
     MessageResponse,
@@ -69,9 +69,6 @@ class ConversationService:
             token_usage = _parse_json(m.token_usage_json, {})
             warnings = _parse_json(m.warnings_json, [])
 
-            # Check if an evaluation exists
-            eval_record = self.db.query(EvaluationModel).filter(EvaluationModel.answer_id == m.answer_id).first() if m.answer_id else None
-
             responses.append(MessageResponse(
                 id=m.id,
                 conversation_id=m.conversation_id,
@@ -85,7 +82,6 @@ class ConversationService:
                 timings=timings,
                 token_usage=token_usage,
                 warnings=warnings,
-                evaluation_id=eval_record.id if eval_record else None,
                 created_at=m.created_at,
             ))
         return responses

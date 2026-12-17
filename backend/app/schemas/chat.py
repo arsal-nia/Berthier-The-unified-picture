@@ -89,5 +89,4 @@ class MessageResponse(BaseModel):
     timings: Optional[Dict[str, float]] = None
     token_usage: Optional[Dict[str, Any]] = None
     warnings: Optional[List[str]] = None
-    evaluation_id: Optional[str] = None
     created_at: datetime

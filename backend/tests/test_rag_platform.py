@@ -129,83 +129,8 @@ def test_end_to_end_ingestion_and_strategies(db_session, client):
     answer_id = chat_data["answer_id"]
     assert answer_id is not None
 
-    # 10. Test Evaluation Engine on the generated answer
-    eval_payload = {
-        "answer_id": answer_id,
-        "reference_answer": "Overfitting happens when neural networks memorize training data instead of generalizing.",
-        "reference_contexts": ["Regularization techniques reduce overfitting."]
-    }
-    eval_res = client.post("/api/v1/evaluations", json=eval_payload)
-    assert eval_res.status_code == 201
-    eval_data = eval_res.json()
-    assert eval_data["answer_id"] == answer_id
-    metrics = {m["metric_name"]: m for m in eval_data["metrics"]}
-    assert "faithfulness" in metrics
-    assert "answer_relevancy" in metrics
-    assert "context_precision" in metrics
-    assert "context_recall" in metrics
-    assert "answer_correctness" in metrics
-    assert metrics["faithfulness"]["metric_status"] == "evaluated"
-    assert metrics["answer_correctness"]["metric_status"] == "evaluated"
-
-    # 11. Test Evaluation with missing references -> marks status unavailable
-    eval_no_ref_res = client.post("/api/v1/evaluations", json={"answer_id": answer_id})
-    assert eval_no_ref_res.status_code == 201
-    no_ref_metrics = {m["metric_name"]: m for m in eval_no_ref_res.json()["metrics"]}
-    assert no_ref_metrics["context_recall"]["metric_status"] == "unavailable"
-    assert no_ref_metrics["answer_correctness"]["metric_status"] == "unavailable"
-
     # Cleanup KB and temporary test file
     del_res = client.delete(f"/api/v1/knowledge-bases/{kb_id}")
     assert del_res.status_code == 204
     if test_file_path.exists():
         test_file_path.unlink()
-
-
-def test_evaluation_records_actual_model_used(db_session, client, monkeypatch):
-    """AUD-03: evaluation_model metadata must reflect the model actually used, not EVALUATION_MODEL."""
-    from app.evaluation.engine import EvaluationEngine
-    from app.generation.llm_client import llm_client, LLMResponse
-
-    kb_res = client.post("/api/v1/knowledge-bases", json={"name": "Eval Model Test KB", "description": "AUD-03"})
-    assert kb_res.status_code == 201
-    kb_id = kb_res.json()["id"]
-
-    try:
-        # Insert a minimal conversation + assistant message via chat query (empty KB returns no-context answer)
-        chat_res = client.post("/api/v1/chat/query", json={
-            "knowledge_base_id": kb_id,
-            "question": "Test question for evaluation model metadata?",
-            "strategy": "vector",
-        })
-        assert chat_res.status_code == 200
-        answer_id = chat_res.json()["answer_id"]
-
-        # Deliberately set EVALUATION_MODEL != LLM_MODEL
-        monkeypatch.setattr(settings, "EVALUATION_MODEL", "configured-but-unused-eval-model")
-        monkeypatch.setattr(llm_client, "model", "actual-llm-model-used")
-
-        # 1. Verify live-like LLMResponse reports the actual model used
-        def fake_generate(system_prompt, user_prompt, temperature=0.1, response_format=None):
-            if "faithfulness" in system_prompt.lower():
-                return LLMResponse('{"faithfulness_score": 0.91, "reason": "ok"}', model=llm_client.model)
-            return LLMResponse('{"relevancy_score": 0.88, "reason": "ok"}', model=llm_client.model)
-
-        monkeypatch.setattr(llm_client, "generate", fake_generate)
-        engine = EvaluationEngine(db_session)
-        eval_res = engine.evaluate_answer(answer_id=answer_id)
-        assert eval_res.evaluation_model == "actual-llm-model-used"
-        assert eval_res.evaluation_model != settings.EVALUATION_MODEL
-
-        fetched = engine.get_evaluation(eval_res.evaluation_id)
-        assert fetched is not None
-        assert fetched.evaluation_model == "actual-llm-model-used"
-
-        # 2. Verify offline simulator fallback reports 'offline-simulator'
-        monkeypatch.undo()
-        monkeypatch.setattr(settings, "EVALUATION_MODEL", "configured-but-unused-eval-model")
-        monkeypatch.setattr(llm_client, "api_key", None)
-        offline_res = engine.evaluate_answer(answer_id=answer_id)
-        assert offline_res.evaluation_model == "offline-simulator"
-    finally:
-        client.delete(f"/api/v1/knowledge-bases/{kb_id}")

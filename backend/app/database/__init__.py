@@ -6,8 +6,6 @@ from .models import (
     IngestionJobModel,
     ConversationModel,
     MessageModel,
-    EvaluationModel,
-    EvaluationMetricModel,
     generate_id,
 )
 from .session import init_db, get_db, engine, SessionLocal
@@ -20,8 +18,6 @@ __all__ = [
     "IngestionJobModel",
     "ConversationModel",
     "MessageModel",
-    "EvaluationModel",
-    "EvaluationMetricModel",
     "generate_id",
     "init_db",
     "get_db",

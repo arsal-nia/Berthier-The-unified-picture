@@ -6,7 +6,6 @@
   'use strict';
 
   var KB_STORAGE_KEY = 'ks_active_kb_id';
-  var LAST_ANSWER_KEY = 'ks_last_answer_id';
   var toastTimer = null;
 
   window.AppUI = {
@@ -29,16 +28,6 @@
         window.localStorage.setItem(KB_STORAGE_KEY, kbId);
       } else {
         window.localStorage.removeItem(KB_STORAGE_KEY);
-      }
-    },
-
-    getLastAnswerId: function () {
-      return window.localStorage.getItem(LAST_ANSWER_KEY) || '';
-    },
-
-    setLastAnswerId: function (answerId) {
-      if (answerId) {
-        window.localStorage.setItem(LAST_ANSWER_KEY, answerId);
       }
     },
 

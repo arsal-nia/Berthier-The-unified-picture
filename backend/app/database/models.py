@@ -155,35 +155,3 @@ class MessageModel(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     conversation = relationship("ConversationModel", back_populates="messages")
-
-
-class EvaluationModel(Base):
-    __tablename__ = "evaluations"
-
-    id = Column(String(64), primary_key=True, default=lambda: generate_id("eval"))
-    answer_id = Column(String(64), nullable=False, index=True)
-    query_id = Column(String(64), nullable=True)
-    knowledge_base_id = Column(String(64), nullable=False)
-    strategy = Column(String(50), nullable=False)
-    evaluation_model = Column(String(100), default="gpt-4o-mini")
-    evaluation_version = Column(String(50), default="1.0.0")
-    summary_json = Column(Text, default="{}")
-    warnings_json = Column(Text, default="[]")
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    metrics = relationship("EvaluationMetricModel", back_populates="evaluation", cascade="all, delete-orphan")
-
-
-class EvaluationMetricModel(Base):
-    __tablename__ = "evaluation_metrics"
-
-    id = Column(String(64), primary_key=True, default=lambda: generate_id("em"))
-    evaluation_id = Column(String(64), ForeignKey("evaluations.id", ondelete="CASCADE"), nullable=False)
-    metric_name = Column(String(100), nullable=False)
-    metric_value = Column(Float, nullable=True)
-    metric_status = Column(String(50), nullable=False)  # 'evaluated', 'unavailable', 'failed'
-    metric_details = Column(Text, nullable=True)
-    category = Column(String(50), nullable=False)  # 'retrieval', 'answer', 'grounding', 'performance', 'cost'
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    evaluation = relationship("EvaluationModel", back_populates="metrics")

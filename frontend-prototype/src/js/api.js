@@ -122,21 +122,6 @@
       });
     },
 
-    // Evaluations
-    evaluateAnswer: function (payload) {
-      return request({
-        url: API_BASE + '/evaluations',
-        method: 'POST',
-        data: JSON.stringify(payload),
-      });
-    },
-    getEvaluation: function (evalId) {
-      return request({ url: API_BASE + '/evaluations/' + encodeURIComponent(evalId), method: 'GET' });
-    },
-    getAnswerEvaluation: function (answerId) {
-      return request({ url: API_BASE + '/answers/' + encodeURIComponent(answerId) + '/evaluation', method: 'GET' });
-    },
-
     // Feedback
     submitFeedback: function (payload) {
       return request({
