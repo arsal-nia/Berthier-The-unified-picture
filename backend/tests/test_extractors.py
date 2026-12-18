@@ -170,6 +170,9 @@ def test_youtube_extractor_v1_api_and_errors():
 def test_add_invalid_youtube_url_returns_400():
     init_db()
     with TestClient(app) as client:
+        client.post("/api/v1/auth/signup", json={"username": "test_yt_user", "password": "testpassword123"})
+        login_res = client.post("/api/v1/auth/login", json={"username": "test_yt_user", "password": "testpassword123"})
+        assert login_res.status_code == 200
         kb_res = client.post("/api/v1/knowledge-bases", json={"name": "YT Validation KB"})
         kb_id = kb_res.json()["id"]
         res = client.post(

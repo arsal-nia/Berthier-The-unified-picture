@@ -18,14 +18,25 @@
 
   function request(options) {
     var deferred = $.Deferred();
-    $.ajax($.extend({
+    var skipAuthRedirect = !!options.skipAuthRedirect;
+    var ajaxOptions = $.extend({
       dataType: 'json',
       contentType: 'application/json',
-    }, options))
+      xhrFields: { withCredentials: true },
+    }, options);
+    delete ajaxOptions.skipAuthRedirect;
+
+    $.ajax(ajaxOptions)
       .done(function (data) {
         deferred.resolve(data);
       })
       .fail(function (xhr) {
+        if (xhr && xhr.status === 401 && !skipAuthRedirect) {
+          var currentPage = (window.location.pathname || '').split('/').pop() || 'index.html';
+          if (currentPage !== 'login.html' && currentPage !== 'index.html' && currentPage !== 'about.html') {
+            window.location.href = 'login.html?next=' + encodeURIComponent(currentPage);
+          }
+        }
         deferred.reject(new Error(extractError(xhr)));
       });
     return deferred.promise();
@@ -34,6 +45,38 @@
   window.KnowledgeApi = {
     health: function () {
       return request({ url: '/health', method: 'GET' });
+    },
+
+    // Authentication & Session
+    signup: function (username, password) {
+      return request({
+        url: API_BASE + '/auth/signup',
+        method: 'POST',
+        data: JSON.stringify({ username: username, password: password }),
+        skipAuthRedirect: true,
+      });
+    },
+    login: function (username, password) {
+      return request({
+        url: API_BASE + '/auth/login',
+        method: 'POST',
+        data: JSON.stringify({ username: username, password: password }),
+        skipAuthRedirect: true,
+      });
+    },
+    logout: function () {
+      return request({
+        url: API_BASE + '/auth/logout',
+        method: 'POST',
+        skipAuthRedirect: true,
+      });
+    },
+    getCurrentUser: function () {
+      return request({
+        url: API_BASE + '/auth/me',
+        method: 'GET',
+        skipAuthRedirect: true,
+      });
     },
 
     // Knowledge Bases

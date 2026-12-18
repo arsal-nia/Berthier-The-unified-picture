@@ -13,6 +13,9 @@ from main import app
 def client():
     init_db()
     with TestClient(app) as c:
+        c.post("/api/v1/auth/signup", json={"username": "test_rag_user", "password": "testpassword123"})
+        login_res = c.post("/api/v1/auth/login", json={"username": "test_rag_user", "password": "testpassword123"})
+        assert login_res.status_code == 200
         yield c
 
 @pytest.fixture(scope="module")

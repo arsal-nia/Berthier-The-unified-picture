@@ -70,5 +70,56 @@
         }, 200);
       }, 3800);
     },
+
+    initAuthNavbar: function () {
+      if (!window.KnowledgeApi || !window.KnowledgeApi.getCurrentUser) return;
+
+      var $protectedLinks = $('#navKb, #navChat, #navFeedback, #mNavKb, #mNavChat, #mNavFeedback');
+      var $navActions = $('#navActions');
+
+      window.KnowledgeApi.getCurrentUser()
+        .done(function (user) {
+          window.AppUI.currentUser = user;
+          $protectedLinks.removeClass('hidden');
+
+          if ($navActions.length) {
+            var safeName = window.AppUI.escapeHtml(user.username || 'User');
+            $navActions.html(
+              '<span class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#e5efe9] border border-[#cce1d5] text-xs font-semibold text-[#18342a]">' +
+                '<span class="w-2 h-2 rounded-full bg-[#4e886d]"></span>' +
+                'Hi, ' + safeName +
+              '</span>' +
+              '<button id="btnLogout" type="button" class="bg-[#244238] hover:bg-[#183229] text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-200">' +
+                'Logout' +
+              '</button>'
+            );
+
+            $('#btnLogout').on('click', function () {
+              window.KnowledgeApi.logout().always(function () {
+                window.location.href = 'login.html';
+              });
+            });
+          }
+        })
+        .fail(function () {
+          window.AppUI.currentUser = null;
+          $protectedLinks.addClass('hidden');
+
+          if ($navActions.length) {
+            $navActions.html(
+              '<a href="login.html" class="text-sm font-semibold text-[#244238] hover:text-[#18342a] transition-colors px-3 py-2">' +
+                'Login' +
+              '</a>' +
+              '<a href="login.html?tab=signup" class="bg-[#244238] hover:bg-[#183229] text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all duration-200">' +
+                'Sign Up' +
+              '</a>'
+            );
+          }
+        });
+    },
   };
+
+  $(function () {
+    window.AppUI.initAuthNavbar();
+  });
 })(window, jQuery);

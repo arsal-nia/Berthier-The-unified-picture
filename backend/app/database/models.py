@@ -155,3 +155,12 @@ class MessageModel(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     conversation = relationship("ConversationModel", back_populates="messages")
+
+
+class UserModel(Base):
+    __tablename__ = "users"
+
+    id = Column(String(64), primary_key=True, default=lambda: generate_id("usr"))
+    username = Column(String(100), unique=True, nullable=False, index=True)
+    password_hash = Column(String(255), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

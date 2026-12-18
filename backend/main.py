@@ -4,13 +4,14 @@ from contextlib import asynccontextmanager
 import json
 import logging
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from app.core.config import settings
 from app.database.session import init_db
 from app.api.v1.router import api_router
+from app.api.v1.auth import get_valid_session, SESSION_COOKIE_NAME
 from app.generation.llm_client import llm_client
 
 logger = logging.getLogger(__name__)
@@ -92,10 +93,11 @@ def health_check():
         "hybrid_mode": settings.HYBRID_FUSION_MODE,
     }
 
-# Mount frontend static files if present
+# Mount frontend static assets if present
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend-prototype" / "src"
+PUBLIC_HTML_PAGES = {"index", "about", "login"}
+
 if frontend_dir.exists():
-    app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")
     for subdir in ("css", "js", "assets"):
         subpath = frontend_dir / subdir
         if subpath.exists():
@@ -109,10 +111,21 @@ if frontend_dir.exists():
         return {"message": f"{settings.PROJECT_NAME} API running. Visit /docs for Swagger."}
 
     @app.get("/{page_name}.html", tags=["Frontend UI"], include_in_schema=False)
-    def serve_frontend_page(page_name: str):
+    def serve_frontend_page(page_name: str, request: Request):
+        session = get_valid_session(request.cookies.get(SESSION_COOKIE_NAME))
+
+        if page_name == "login" and session:
+            return RedirectResponse(url="/knowledge-base.html", status_code=302)
+
+        if page_name not in PUBLIC_HTML_PAGES and not session:
+            return RedirectResponse(url=f"/login.html?next={page_name}.html", status_code=302)
+
         page_file = frontend_dir / f"{page_name}.html"
         if page_file.is_file():
-            return FileResponse(str(page_file))
+            resp = FileResponse(str(page_file))
+            if page_name not in PUBLIC_HTML_PAGES:
+                resp.headers["Cache-Control"] = "no-store"
+            return resp
         return FileResponse(str(frontend_dir / "index.html"))
 
 if __name__ == "__main__":
